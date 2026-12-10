@@ -1,224 +1,214 @@
-<!doctype html><html lang="pt-BR"><head><link rel="icon" href="./favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MEU PDF — Ferramentas PDF Online</title><meta name="description" content="Ferramentas para juntar, dividir, converter, organizar e editar PDFs no navegador."><style>
-:root{font-family:Inter,system-ui,Arial,sans-serif;color:#222632;background:#f6f6fb}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #e2e4ed;padding:17px max(22px,4vw);display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.logo{font-size:26px;font-weight:900;letter-spacing:-1px;color:#ff674e}.logo span{color:#222632}.topnote{color:#7c8190;font-size:13px}.hero{text-align:center;padding:46px 16px 25px;background:radial-gradient(circle at 15% 10%,#ffeae8,transparent 40%),radial-gradient(circle at 90% 10%,#e7e7ff,transparent 38%)}h1{font-size:clamp(30px,5vw,46px);margin:0 0 10px}p{color:#727684;line-height:1.55}.hero p{margin:0 auto 22px;max-width:650px}.search{width:min(540px,95%);padding:15px 20px;border:1px solid #d8dbe5;border-radius:14px;font:inherit;outline:none;box-shadow:0 5px 20px #1c20300a}.wrap{max-width:1510px;margin:auto;padding:22px 24px 70px}.filters{display:flex;gap:10px;overflow-x:auto;padding:8px 0 26px}.filter{border:1px solid #d5d8e3;background:#fff;border-radius:40px;padding:10px 18px;white-space:nowrap;cursor:pointer;font-weight:650;color:#454855}.filter.active{background:#252630;color:#fff;border-color:#252630}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:19px}.card{min-height:222px;border:1px solid #d9dbe5;border-radius:19px;background:#fff;padding:25px 21px;text-align:left;cursor:pointer;transition:.15s;position:relative;color:inherit}.card:hover{border-color:#fa7258;transform:translateY(-3px);box-shadow:0 12px 28px #2222}.ico{display:inline-grid;place-items:center;border-radius:10px;width:53px;height:53px;font-size:25px;font-weight:800;color:white;background:#f36b50;margin-bottom:21px}.card:nth-child(5n+2) .ico{background:#5386bc}.card:nth-child(5n+3) .ico{background:#8cbb60}.card:nth-child(5n+4) .ico{background:#a96795}.card:nth-child(5n+5) .ico{background:#7356df}.card h3{font-size:19px;margin:0 0 10px}.card p{font-size:14px;margin:0}.tag{position:absolute;right:12px;top:13px;font-size:11px;background:#eef0f5;color:#667085;border-radius:6px;padding:5px 7px}.tag.ready{background:#e6f7ed;color:#167247}dialog{border:0;border-radius:20px;padding:0;max-width:680px;width:calc(100% - 26px);box-shadow:0 24px 80px #10132266}dialog::backdrop{background:#1517259c}.modal{padding:28px}.modalhead{display:flex;justify-content:space-between;align-items:start;gap:20px}.modal h2{margin:0 0 6px}.close{border:0;background:#f1f2f7;border-radius:9px;font-size:22px;cursor:pointer;padding:5px 12px}.field{display:block;margin:17px 0 8px;font-weight:650;font-size:14px}.file,.entry,select,textarea{width:100%;border:1px solid #d4d7e1;padding:12px;border-radius:10px;background:white;font:inherit}.entry{margin-top:6px}textarea{min-height:95px}.action{border:0;border-radius:11px;background:#f26850;color:white;padding:14px 20px;font:inherit;font-weight:750;cursor:pointer;margin-top:20px}.action:disabled{opacity:.5}.hint{font-size:13px;color:#777}.result{margin-top:15px;white-space:pre-wrap;color:#1e7042;font-weight:600}.warn{color:#a44c18}.foot{text-align:center;padding:30px;font-size:13px;color:#777;border-top:1px solid #ddd}.extra{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:1150px){.grid{grid-template-columns:repeat(4,1fr)}}@media(max-width:850px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.wrap{padding:14px 12px}.card{padding:16px 13px;min-height:200px}.card h3{font-size:16px}.card p{font-size:12px}.ico{width:42px;height:42px;font-size:20px;margin-bottom:13px}.hero{padding:29px 10px 18px}.extra{grid-template-columns:1fr}}@media(max-width:350px){.grid{grid-template-columns:1fr}}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://apis.google.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com; frame-src https://analista-ff.firebaseapp.com https://accounts.google.com https://apis.google.com; object-src 'none'; base-uri 'self'">
+<meta name="robots" content="noindex">
+<title>ANALISTA PRO Live — Transmitir pelo PC</title>
+<style>
+:root{--azul:#18c8ff;--fundo:#020b16;--card:#071a2c;--txt:#e8f6ff;--suave:#9db7cc;--verm:#ff3b5c}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--txt);font:500 15px Inter,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+h1{font:800 24px Inter,system-ui,sans-serif;margin:4px 0 4px}h1 b{color:var(--verm)}p{color:var(--suave);margin:6px 0}
+.card{background:var(--card);border:1px solid #18c8ff44;border-radius:13px;padding:14px;margin-top:14px}
+label{display:grid;gap:6px;margin-top:10px;font-weight:700;font-size:14px}
+select,input{min-height:46px;border-radius:10px;border:1px solid #18c8ff55;background:var(--fundo);color:var(--txt);padding:0 12px;font:600 15px Inter,system-ui,sans-serif;width:100%}
+.ops{display:flex;gap:8px;flex-wrap:wrap}.ops button{flex:1;min-width:120px}
+button{min-height:46px;padding:0 14px;border-radius:10px;border:1px solid #18c8ff66;background:var(--card);color:var(--txt);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
+button.on{background:var(--azul);color:#021018;border-color:var(--azul)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+button:disabled{opacity:.55;cursor:not-allowed}
+#bt{width:100%;min-height:64px;margin-top:16px;border:0;border-radius:13px;background:linear-gradient(90deg,#ff3b5c,#ff7a45);color:#fff;font-size:20px;font-weight:800}
+#entrar{width:100%;min-height:52px;background:var(--azul);color:#021018;border:0;border-radius:13px;font-size:16px}
+.num{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.num div{background:var(--fundo);border-radius:10px;padding:10px;text-align:center}
+.num b{display:block;font:800 22px Inter,system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums}.num span{font-size:12px;color:var(--suave)}
+video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;margin-top:12px;display:block}
+#aviso{min-height:22px;color:#ffe66d;font-weight:700}[hidden]{display:none!important}
+@media (max-width:420px){.num b{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+  <h1><b>●</b> ANALISTA PRO Live</h1>
+  <p>Transmita a tela do PC (emulador do Free Fire) direto para quem abre a sua tabela. O vídeo sai da sua internet.</p>
+  <p id="aviso" role="status" aria-live="polite"></p>
 
-/* Organização por categorias e logos reconhecíveis */
-#grid{display:block}.tool-section{margin:0 0 38px}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}.section-heading h2{font-size:23px;margin:0}.see-all{background:#fff;border:1px solid #d5d8e3;border-radius:12px;padding:10px 13px;cursor:pointer;color:#343b51;font-weight:700}.tool-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}.brand-icon,.pdf-icon{width:56px;height:56px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:18px}.brand-icon img{width:49px;height:49px;object-fit:contain}.filters{position:sticky;top:0;background:#f6f6fbed;z-index:5;backdrop-filter:blur(12px);padding:12px 0 18px}.card{width:100%}.file{font-size:16px}@media(max-width:1150px){.tool-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:850px){.tool-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.tool-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.section-heading h2{font-size:19px}.card{min-height:205px}.card h3{font-size:16px}.brand-icon,.pdf-icon{margin-bottom:15px}}@media(max-width:370px){.tool-cards{grid-template-columns:1fr}.card{min-height:140px}}
+  <section id="tCel" class="card" hidden><h2>📱 No celular, use o app ANALISTA PRO Live</h2><p>Esta página é para transmitir pelo computador.</p></section>
+  <section id="tLogin" class="card" hidden><button id="entrar" type="button">Entrar com Google</button></section>
+  <section id="tSem" class="card" hidden><h2 id="semT">Sem permissão</h2><p id="semM">Esta conta não está aprovada para transmitir. Peça permissão no painel do ANALISTA PRO.</p>
+    <button id="sair" type="button">Sair e trocar de conta</button></section>
 
-/* MEU PDF — tema preto e laranja, cartões uniformes e navegação organizada */
-:root{color-scheme:dark;background:#0c0c0e;color:#f7f7f8}body{background:#0c0c0e;color:#f7f7f8}header{background:#111114;border-color:#29292e}.logo{color:#ff7b2f}.logo span{color:#fff}.topnote,p{color:#a9a9b2}.hero{background:linear-gradient(140deg,#17120f,#0c0c0e 75%);border-bottom:1px solid #282225}.hero p{color:#aaa}.search,.file,.entry,select,textarea{background:#1b1b20;color:#f6f6f8;border-color:#3c3c42;box-shadow:none}.search:focus,.entry:focus{outline:2px solid #ff842e;outline-offset:1px}.wrap{max-width:1460px}.filters{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;padding:12px 0 28px;overflow:visible}.filter{background:#1a1a1e;color:#e5e5e8;border:1px solid #38383f;padding:12px 17px;transition:.15s}.filter:hover,.see-all:hover{border-color:#ff842e;color:#ffab70}.filter.active{background:#f87924;border-color:#f87924;color:#111;font-weight:800}.section-heading{border-bottom:1px solid #303036;padding-bottom:12px;margin-bottom:16px}.section-heading h2{font-size:clamp(18px,2vw,23px);color:#f6f6f7}.see-all{background:#1b1b1e;border-color:#38383f;color:#f7f7f7}.tool-cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}.card{display:flex;flex-direction:column;align-items:flex-start;min-height:225px;background:#17171b;border:1px solid #34343a;color:#f7f7f8;padding:22px 18px}.card:hover{background:#211b18;border-color:#ff812e;box-shadow:0 12px 32px #0007}.card h3{font-size:18px;line-height:1.25;margin-top:8px}.card p{color:#a9a9b1;font-size:13px;line-height:1.5}.card .ico{background:#f87924!important;color:#18100b}.brand-icon,.pdf-icon{display:grid;place-items:center;width:58px;height:58px;flex-shrink:0;margin:0 0 12px}.brand-icon img{width:50px;height:50px;object-fit:contain}.tag{position:static;order:3;margin-top:auto;margin-left:0;margin-bottom:0;background:#2c2927;color:#ffb17b;border:1px solid #4a3629}.tag.ready{background:#183023;color:#85e6ac;border-color:#27553c}dialog{background:#19191d;color:#f7f7f8;border:1px solid #45454b}dialog::backdrop{background:#000b}.close{background:#303036;color:#fff}.hint{color:#aaa}.result{color:#93e9a8}.warn{color:#ffc08b}.foot{background:#111114;color:#aaa;border-color:#333}.action{background:#f87924;color:#18100b}.tool-section{margin-bottom:42px}
-@media(max-width:1150px){.tool-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:850px){.tool-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.filters{justify-content:flex-start;gap:8px}.filter{font-size:12px;padding:10px 12px}.tool-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:15px 12px;min-height:218px}.card h3{font-size:15px}.card p{font-size:12px}.brand-icon,.pdf-icon{width:45px;height:45px;margin-bottom:10px}.brand-icon img{width:41px;height:41px}.section-heading h2{font-size:19px}}@media(max-width:350px){.tool-cards{grid-template-columns:1fr}.card{min-height:165px}}
-.auth-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.auth-btn{padding:10px 15px;border:1px solid #494149;border-radius:12px;color:#fff;background:#242428;font-weight:700;cursor:pointer}.auth-btn.primary{background:#f87924;color:#16110d;border-color:#f87924}.auth-btn[hidden],#accountArea[hidden]{display:none!important}#userLabel{font-size:13px;color:#ddd;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.auth-providers{display:grid;gap:12px;margin-top:20px}.auth-providers button{border:1px solid #494149;background:#25252b;color:#fff;border-radius:12px;padding:15px;cursor:pointer;font:inherit;font-weight:700}.auth-providers button:hover{border-color:#f87924}#historyItems{max-height:280px;overflow:auto}#historyItems p{border-bottom:1px solid #333;padding:9px 0;margin:0}@media(max-width:550px){header{padding:12px}.auth-nav{gap:5px}.auth-btn{padding:9px;font-size:12px}.logo{font-size:21px}}
-
-/* MEU PDF: menu de ferramentas e fundo fotográfico rotativo */
-header{position:relative;z-index:30}.menu-toggle{background:#211b17;border:1px solid #6a4227;color:#ffad72;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer}.menu-toggle[aria-expanded="true"]{background:#f87924;color:#14100d}.mega-menu{position:absolute;top:calc(100% + 4px);left:2%;right:2%;z-index:40;background:#17171b;border:1px solid #52402f;border-radius:18px;padding:23px;box-shadow:0 20px 60px #000b;max-height:75vh;overflow:auto}.mega-menu[hidden]{display:none!important}.mega-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}.mega-col h3{color:#ff9b50;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 12px}.mega-link{display:flex;align-items:center;gap:9px;width:100%;background:transparent;color:#eee;border:0;text-align:left;border-radius:9px;padding:9px 6px;cursor:pointer;font:inherit;font-size:13px}.mega-link:hover,.mega-link:focus-visible{background:#33251d;outline:1px solid #ff8a35}.mega-link .mini{width:23px;height:23px;display:grid;place-items:center;color:#ff9a52;font-weight:900;flex-shrink:0}.hero{position:relative;isolation:isolate;overflow:hidden;background:#15110f;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center}.hero::before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(90deg,rgba(7,7,9,.9),rgba(9,9,11,.65),rgba(7,7,9,.88)),var(--family-photo,linear-gradient(135deg,#302016,#111));background-size:cover;background-position:center;transition:opacity 1s ease;animation:hero-zoom 24s ease-in-out infinite alternate}.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0c0c0e 0%,transparent 70%)}.hero h1{text-shadow:0 2px 12px #000}.hero p{color:#f0e6df;text-shadow:0 1px 7px #000}.card{will-change:transform;transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}.card:hover,.card:focus-visible{transform:translateY(-5px);box-shadow:0 14px 36px #0009}.tool-section{animation:float-in .6s ease both}.tool-section:nth-child(2n){animation-delay:.08s}.tool-section:nth-child(3n){animation-delay:.15s}@keyframes float-in{from{opacity:.65;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes hero-zoom{from{transform:scale(1)}to{transform:scale(1.055)}}@media(max-width:850px){.mega-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){.mega-menu{left:8px;right:8px;padding:14px}.mega-grid{grid-template-columns:1fr;gap:13px}.mega-col h3{margin-bottom:4px}.mega-link{padding:8px 4px}.hero{min-height:200px}.menu-toggle{padding:9px 10px;font-size:12px}}@media(prefers-reduced-motion:reduce){.hero::before,.tool-section{animation:none}.card{transition:none}}
-
-/* Rodapé informativo e área privada */
-.site-footer{display:block!important;visibility:visible!important;clear:both;background:#101013;border-top:1px solid #303036;padding:28px 22px;color:#aeb0b7}.footer-inner{max-width:1400px;margin:auto;display:flex;align-items:center;justify-content:center;gap:12px 23px;flex-wrap:wrap}.footer-inner button{border:0;background:none;color:#c1c1c7;font:inherit;font-size:13px;cursor:pointer;padding:7px 2px}.footer-inner button:hover{color:#ff872f}.footer-inner small{font-size:12px;color:#999}.info-dialog{max-width:700px}.info-body{line-height:1.7;color:#e2e2e5}.info-body p{color:#c8c8d0}.help-input{width:100%;border:1px solid #505059;border-radius:12px;background:#222229;color:#fff;padding:13px;font:inherit}.help-list{display:grid;gap:10px;margin-top:16px}.help-list details{background:#25252a;border:1px solid #404047;border-radius:12px;padding:12px}.help-list summary{cursor:pointer;font-weight:650}.help-list p{margin-bottom:0}.admin-panel{max-width:900px}.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.admin-stat{background:#25252a;border:1px solid #404047;border-radius:14px;padding:17px}.admin-stat strong{display:block;font-size:25px;color:#ff912f}.admin-list{max-height:330px;overflow:auto}.admin-list article{padding:12px 0;border-bottom:1px solid #37373d;overflow-wrap:anywhere}@media(max-width:550px){.admin-stats{grid-template-columns:1fr}.footer-inner{justify-content:flex-start}}
-</style></head><body><header><div class="logo">MEU <span>PDF</span></div><div class="auth-nav"><button id="menuToggle" class="menu-toggle" aria-controls="megaMenu" aria-expanded="false">☷ Ferramentas</button><span id="userLabel"></span><button id="loginBtn" class="auth-btn">Entrar</button><button id="registerBtn" class="auth-btn primary">Registre-se</button><button id="adminBtn" class="auth-btn" hidden>Painel</button><button id="accountBtn" class="auth-btn" hidden>Minha conta</button><button id="logoutBtn" class="auth-btn" hidden>Sair</button></div><nav id="megaMenu" class="mega-menu" aria-label="Todas as ferramentas" hidden><div id="megaGrid" class="mega-grid"></div></nav></header><section class="hero"><h1>Todas as ferramentas para seus PDFs</h1><p>Junte, divida, comprima, edite e converta seus arquivos PDF de forma simples e rápida, direto no celular ou computador. Sem instalar nada.</p><input id="search" class="search" placeholder="🔎  Pesquisar ferramentas..." aria-label="Pesquisar ferramentas"></section><main class="wrap"><nav class="filters" id="filters"></nav><div class="grid" id="grid"></div></main><footer class="site-footer"><div class="footer-inner"><small>© 2026 MEU PDF · Versão 1.1</small><button data-info="about">Sobre</button><button data-info="how">Como usar</button><button data-info="help">Central de ajuda</button><button data-info="privacy">Privacidade</button><button data-info="terms">Termos de uso</button><button data-info="contact">Contato</button></div></footer><dialog id="infoDlg" class="info-dialog"><div class="modal"><div class="modalhead"><h2 id="infoTitle"></h2><button class="close" type="button" onclick="document.getElementById('infoDlg').close()" aria-label="Fechar">×</button></div><div id="infoBody" class="info-body"></div></div></dialog><dialog id="adminDlg" class="admin-panel"><div class="modal"><div class="modalhead"><h2>Painel de controle</h2><button class="close" type="button" onclick="document.getElementById('adminDlg').close()" aria-label="Fechar">×</button></div><div class="admin-stats"><div class="admin-stat">Usuários cadastrados<strong id="admUsers">—</strong></div><div class="admin-stat">Últimos acessos<strong id="admRecent">—</strong></div><div class="admin-stat">Históricos consultáveis<strong id="admHist">—</strong></div></div><p class="hint" id="admStatus">Carregando...</p><div class="admin-list" id="admList"></div></div></dialog><dialog id="authDlg"><div class="modal"><div class="modalhead"><div><h2 id="authTitle">Entrar no MEU PDF</h2><p>Use uma conta real para continuar.</p></div><button class="close" id="authClose" aria-label="Fechar">×</button></div><div id="authProviders" class="auth-providers"><button data-provider="google">Continuar com Google</button></div><p id="authMessage" role="status" class="hint"></p><div id="accountArea" hidden><h3>Meu histórico</h3><div id="historyItems"></div><p class="hint">O histórico registra nomes de ferramentas e datas. Arquivos não são enviados automaticamente à nuvem.</p></div></div></dialog><dialog id="dlg"><div class="modal"><div class="modalhead"><div><h2 id="mtitle"></h2><p id="mdesc"></p></div><button class="close" onclick="dlg.close()" aria-label="Fechar">×</button></div><div id="content"></div><div id="result" class="result" role="status"></div></div></dialog>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script>
-const defs=[
-['Juntar PDF','Mescle vários PDFs na ordem selecionada.','Organizar PDF','⇄','merge'],['Remover páginas','Exclua páginas selecionadas de um PDF.','Organizar PDF','✕','remove'],['Extrair páginas','Extraia páginas selecionadas de um PDF.','Organizar PDF','⇥','extract'],['Dividir PDF','Extraia um intervalo de páginas para outro PDF.','Organizar PDF','✂','split'],['Comprimir PDF','Compressão por imagens, com possível perda de qualidade.','Otimizar PDF','▣','compress'],['PDF para Word','Conversão para DOCX editável.','Converter PDF','W','pdfword'],['PDF para PowerPoint','Conversão para apresentações PPTX.','Converter PDF','P','pdfppt'],['PDF para Excel','Extrair tabelas em planilhas editáveis.','Converter PDF','X','pdfexcel'],['Word para PDF','Conversão de documentos DOCX com fidelidade.','Converter PDF','W','wordpdf'],['PowerPoint para PDF','Converter apresentações em PDF.','Converter PDF','P','pptpdf'],['Excel para PDF','Converter planilhas em PDF.','Converter PDF','X','excelpdf'],['Editar PDF','Adicionar texto sobre páginas do documento.','Editar PDF','✎','edit'],['PDF para JPG','Transforme páginas do PDF em imagens JPG.','Converter PDF','▧','pdfjpg'],['JPG para PDF','Converta imagens JPG e PNG em um PDF.','Converter imagens','▧','imgpdf'],['Assinar PDF','Insira uma assinatura digitada em uma página.','Editar PDF','✍','sign'],["Marca d’água",'Adicione texto semitransparente nas páginas.','Editar PDF','◈','watermark'],['Rodar PDF','Gire todas as páginas de um PDF.','Organizar PDF','⟳','rotate'],['HTML para PDF','Converta texto HTML simples em PDF imprimível.','Converter PDF','HTML','html'],['Desbloquear PDF','Remoção de senha de arquivos autorizados.','Segurança de PDF','♙'],['Proteger PDF','Proteção por senha e criptografia.','Segurança de PDF','♜'],['Organizar PDF','Reordene, exclua ou selecione páginas.','Organizar PDF','☷','organize'],['PDF para PDF/A','Conversão para PDF/A arquivístico certificado.','Converter PDF','A'],['Reparar PDF','Recuperação de arquivos PDF danificados.','Otimizar PDF','⚒'],['Números de página','Insira numeração em todas as páginas.','Editar PDF','123','numbers'],['Digitalize e transforme em PDF','Crie PDF usando fotos de documentos.','Converter imagens','▤','imgpdf'],['OCR PDF','Extraia texto de PDFs digitalizados com OCR.','PDF Intelligence','OCR','ocr'],['Comparar PDF','Compare texto extraído de dois PDFs.','PDF Intelligence','≡','compare'],['Ocultar PDF','Remoção definitiva de conteúdo sensível.','Segurança de PDF','▧'],['Recortar PDF','Ajuste a área visível de todas as páginas.','Editar PDF','⊞','crop'],['Formulários PDF','Crie um PDF com campos de texto preenchíveis.','Editar PDF','▤','forms'],['Resumir com IA','Resumir documentos com inteligência artificial.','PDF Intelligence','✦'],['Traduzir PDF','Tradução automática com IA.','PDF Intelligence','文'],['PDF para Markdown','Extrair texto do PDF em formato Markdown.','PDF Intelligence','#','markdown'],['Criar um fluxo de trabalho','Junte arquivos PDF e numere as páginas em uma operação.','Fluxos de trabalho','↬','workflow'],['Converter PNG/JPG','Converta imagens para JPG ou PNG.','Converter imagens','▧','imageconvert'],['Redimensionar imagem','Ajuste a largura e altura de uma imagem.','Converter imagens','⤢','resize'],['Gerar QR Code','Gere QR Code de um link ou texto.','Fluxos de trabalho','▦','qr']];
-const categories=['Todas','Converter PDF','Converter imagens','Organizar PDF','Editar PDF','Otimizar PDF','Segurança de PDF','PDF Intelligence','Fluxos de trabalho'];let current='Todas';const grid=document.querySelector('#grid'),filters=document.querySelector('#filters'),dlg=document.querySelector('#dlg'),content=document.querySelector('#content'),result=document.querySelector('#result');
-const logoBase='https://cdn.jsdelivr.net/gh/devicons/devicon@master/icons/';
-function toolIcon(d){const name=d[0].toLowerCase();let kind='';if(/powerpoint/.test(name))kind='powerpoint';else if(/word/.test(name))kind='word';else if(/excel/.test(name))kind='excel';if(kind){const names={word:'file-type-word',excel:'file-type-excel',powerpoint:'file-type-powerpoint'};return `<span class="brand-icon"><img src="https://api.iconify.design/vscode-icons/${names[kind]}.svg" alt="Ícone ${kind}" loading="lazy" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/solid/file.svg'"></span>`}if(/pdf/.test(name))return `<span class="pdf-icon" aria-label="Documento PDF"><svg viewBox="0 0 48 54" width="43" height="49" aria-hidden="true"><path fill="#e24d42" d="M7 1h24l11 11v37a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V5a4 4 0 0 1 4-4"/><path fill="#ffaaa2" d="M31 1v11h11"/><text x="22" y="38" text-anchor="middle" fill="white" font-size="14" font-weight="800">PDF</text></svg></span>`;return `<span class="ico">${d[3]}</span>`}
-function cardHtml(o){return `<button class="card" data-id="${o.i}">${toolIcon(o)}<span class="tag ${o[4]?'ready':''}">${o[4]?'Disponível':'Em preparação'}</span><h3>${o[0]}</h3><p>${o[1]}</p></button>`}
-function draw(){filters.innerHTML=categories.map(c=>`<button class="filter ${current===c?'active':''}" data-c="${c}" aria-pressed="${current===c}">${c}</button>`).join('');let q=document.querySelector('#search').value.toLocaleLowerCase();let all=defs.map((d,i)=>({...d,i})).filter(o=>o[0].toLocaleLowerCase().includes(q));if(current!=='Todas')all=all.filter(o=>o[2]===current);if(current==='Todas'&&!q){grid.innerHTML=categories.slice(1).map(c=>{let items=all.filter(o=>o[2]===c);return items.length?`<section class="tool-section"><div class="section-heading"><h2>${c}</h2><button class="see-all" data-c="${c}">Ver categoria →</button></div><div class="tool-cards">${items.map(cardHtml).join('')}</div></section>`:''}).join('')}else{grid.innerHTML=`<div class="tool-cards">${all.map(cardHtml).join('')}</div>`}if(!all.length)grid.innerHTML='<p>Nenhuma ferramenta encontrada.</p>'}
-filters.addEventListener('click',e=>{let b=e.target.closest('[data-c]');if(b){current=b.dataset.c;draw()}});grid.addEventListener('click',e=>{let cat=e.target.closest('[data-c]');if(cat){current=cat.dataset.c;draw();window.scrollTo({top:260,behavior:'smooth'});return}let b=e.target.closest('[data-id]');if(b)openTool(+b.dataset.id)});document.querySelector('#search').addEventListener('input',draw);draw();
-
-// Menu amplo: cada opção abre a ferramenta verdadeira já existente.
-const menuToggle=document.getElementById('menuToggle'),megaMenu=document.getElementById('megaMenu'),megaGrid=document.getElementById('megaGrid');
-function closeMega(){megaMenu.hidden=true;menuToggle.setAttribute('aria-expanded','false')}
-megaGrid.innerHTML=categories.filter(c=>c!=='Todas').map(c=>`<div class="mega-col"><h3>${c}</h3>${defs.map((d,i)=>({d,i})).filter(o=>o.d[2]===c).map(o=>`<button type="button" class="mega-link" data-tool="${o.i}"><span class="mini">${o.d[3]}</span><span>${o.d[0]}</span></button>`).join('')}</div>`).join('');
-menuToggle.addEventListener('click',()=>{megaMenu.hidden=!megaMenu.hidden;menuToggle.setAttribute('aria-expanded',String(!megaMenu.hidden))});
-megaGrid.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;closeMega();openTool(Number(b.dataset.tool))});
-document.addEventListener('click',e=>{if(!megaMenu.hidden&&!megaMenu.contains(e.target)&&!menuToggle.contains(e.target))closeMega()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMega()});
-// Fotografias ilustrativas de família e tecnologia, com alternância suave.
-const familyPhotos=[
-'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1600&q=75',
-'https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=1600&q=75',
-'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1600&q=75'
-];
-let photoIndex=0;const hero=document.querySelector('.hero');
-function setFamilyPhoto(){hero.style.setProperty('--family-photo',`url("${familyPhotos[photoIndex]}")`);photoIndex=(photoIndex+1)%familyPhotos.length}
-setFamilyPhoto();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(setFamilyPhoto,18000);
-
-const input=(multiple=false,accept='.pdf')=>`<label class="field" for="files">${accept==='image/*'?'Escolher foto da galeria':`Selecionar ${multiple?'arquivos PDF':'arquivo PDF'}`}</label><input class="file" id="files" type="file" accept="${accept}" ${multiple?'multiple':''}><p class="hint">${accept==='image/*'?'No celular, selecione Galeria/Fotos quando aparecer a escolha. Em alguns aparelhos, o sistema também oferece câmera ou arquivos.':'Escolha o documento no gerenciador de arquivos do aparelho.'}</p>`;const field=(id,label,defaultValue='',type='text')=>`<label class="field" for="${id}">${label}</label><input class="entry" id="${id}" type="${type}" value="${defaultValue}">`;const btn=()=>'<button class="action" id="go">Processar e baixar</button>';const get=(id)=>document.getElementById(id);const files=()=>[...(get('files')?.files||[])];function status(msg,error=false){result.textContent=msg;result.className='result'+(error?' warn':'')}function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),120000)}function safeName(s){return s.replace(/[^a-z0-9._-]+/gi,'_')};async function loadPdf(file){return PDFLib.PDFDocument.load(await file.arrayBuffer())}async function outputPdf(doc,name){download(new Blob([await doc.save()],{type:'application/pdf'}),name)}function ensure(){if(!window.PDFLib)throw Error('Biblioteca PDF indisponível. Verifique sua conexão com a internet.')}function pageNumber(doc){let n=Number(get('page')?.value||1);if(!Number.isInteger(n)||n<1||n>doc.getPageCount())throw Error('Número da página inválido');return n-1}
-const libraryUrls={docx:'https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js',pptxgen:'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',mammoth:'https://cdn.jsdelivr.net/npm/mammoth@1.9.1/mammoth.browser.min.js',html2pdf:'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',jszip:'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'};
-const loadedLibraries={};async function needLibrary(name,check){if(check())return;if(!loadedLibraries[name])loadedLibraries[name]=new Promise((resolve,reject)=>{let sc=document.createElement('script');sc.src=libraryUrls[name];sc.onload=resolve;sc.onerror=()=>reject(Error('Não foi possível carregar a biblioteca '+name+'. Verifique a internet.'));document.head.appendChild(sc)});await loadedLibraries[name];if(!check())throw Error('Biblioteca '+name+' não inicializou')}
-async function pdfPageImages(file,scale=1.4){if(!window.pdfjsLib)throw Error('Leitor PDF indisponível');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const imgs=[];for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i),viewport=page.getViewport({scale}),canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;imgs.push({data:canvas.toDataURL('image/jpeg',.85),width:viewport.width,height:viewport.height})}return imgs}
-function officeInput(accept){return `<label class="field" for="files">Selecionar documento</label><input class="file" id="files" type="file" accept="${accept}"><p class="hint">Escolha o arquivo no gerenciador de documentos do celular ou computador.</p>`}
-async function officeConvert(mode,f){if(mode==='pdfword'){await needLibrary('docx',()=>!!window.docx);const pages=await pdfText(f);const D=window.docx;const children=[];pages.forEach((page,i)=>{if(i)children.push(new D.Paragraph({children:[new D.PageBreak()]}));page.split(/\n/).forEach(line=>children.push(new D.Paragraph({text:line||' '})))});const doc=new D.Document({sections:[{children:children.length?children:[new D.Paragraph('')]}]});download(await D.Packer.toBlob(doc),'meu-pdf-word.docx')}
-else if(mode==='pdfppt'){await needLibrary('pptxgen',()=>!!window.pptxgen);const pptx=new window.pptxgen();pptx.layout='LAYOUT_WIDE';for(const img of await pdfPageImages(f)){const slide=pptx.addSlide();const ratio=Math.min(13.333/img.width,7.5/img.height);slide.addImage({data:img.data,x:(13.333-img.width*ratio)/2,y:(7.5-img.height*ratio)/2,w:img.width*ratio,h:img.height*ratio})}download(await pptx.write({outputType:'blob'}),'meu-pdf-slides.pptx')}
-else if(mode==='pdfexcel'){await needLibrary('xlsx',()=>!!window.XLSX);const pages=await pdfText(f);const wb=XLSX.utils.book_new();pages.forEach((page,i)=>{const rows=page.split('\n').flatMap(line=>line.split(/ {2,}|\t/).map(x=>x.trim()).filter(Boolean).length?[line.split(/ {2,}|\t/).map(x=>x.trim())]:[]);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows.length?rows:[['']]),'Pagina '+(i+1))});download(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'meu-pdf-tabelas.xlsx')}
-else if(mode==='wordpdf'){await needLibrary('mammoth',()=>!!window.mammoth);await needLibrary('html2pdf',()=>!!window.html2pdf);const converted=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});const div=document.createElement('div');div.style.cssText='width:760px;padding:36px;background:white;color:black;font-family:Arial,sans-serif;line-height:1.5;overflow-wrap:anywhere';div.innerHTML=converted.value;await html2pdf().set({margin:10,filename:'meu-pdf-word.pdf',image:{type:'jpeg',quality:.95},html2canvas:{scale:1.5},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(div).save()}
-else if(mode==='excelpdf'){await needLibrary('xlsx',()=>!!window.XLSX);await needLibrary('html2pdf',()=>!!window.html2pdf);const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),root=document.createElement('div');root.style.cssText='width:1000px;padding:25px;background:white;color:black;font-family:Arial';for(const name of wb.SheetNames){const h=document.createElement('h2');h.textContent=name;root.append(h);const wrap=document.createElement('div');wrap.innerHTML=XLSX.utils.sheet_to_html(wb.Sheets[name]);wrap.querySelectorAll('table').forEach(t=>t.style.cssText='border-collapse:collapse;font-size:11px;width:100%');wrap.querySelectorAll('td,th').forEach(c=>c.style.cssText='border:1px solid #aaa;padding:5px;overflow-wrap:anywhere');root.append(wrap)}await html2pdf().set({margin:8,filename:'meu-pdf-planilha.pdf',html2canvas:{scale:1.2},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'}}).from(root).save()}
-else if(mode==='pptpdf'){await needLibrary('jszip',()=>!!window.JSZip);if(!window.jspdf)throw Error('Biblioteca PDF indisponível');const zip=await JSZip.loadAsync(await f.arrayBuffer()),paths=Object.keys(zip.files).filter(x=>/^ppt\/slides\/slide\d+\.xml$/.test(x)).sort((a,b)=>Number(a.match(/slide(\d+)/)[1])-Number(b.match(/slide(\d+)/)[1]));if(!paths.length)throw Error('Apresentação PPTX inválida');const pdf=new jspdf.jsPDF({orientation:'landscape'});for(let i=0;i<paths.length;i++){if(i)pdf.addPage();const xml=new DOMParser().parseFromString(await zip.file(paths[i]).async('text'),'application/xml');const texts=[...xml.getElementsByTagNameNS('*','t')].map(el=>el.textContent).filter(Boolean);pdf.setFontSize(16);let y=22;for(const t of texts){const lines=pdf.splitTextToSize(t,255);for(const line of lines){if(y>190)break;pdf.text(line,20,y);y+=8}}}pdf.save('meu-pdf-apresentacao.pdf')}
-}
-function openTool(i){let d=defs[i],mode=d[4];get('mtitle').textContent=d[0];get('mdesc').textContent=d[1];status('');dlg.showModal();if(!mode){content.innerHTML='<p class="warn">Esta ferramenta está no catálogo, mas ainda não foi implementada. Ela exige um conversor especializado, serviço de IA ou processamento adicional. Não enviaremos seu arquivo nem cobraremos por uma função indisponível.</p>';return}let h='';switch(mode){case'pdfword':h=input(false,'.pdf')+'<p class="hint">Extrai texto editável. Imagens, tabelas e layout podem mudar; PDFs digitalizados precisam de OCR.</p>'+btn();break;case'pdfppt':h=input(false,'.pdf')+'<p class="hint">Cada página vira uma imagem em um slide. Não é editável como texto.</p>'+btn();break;case'pdfexcel':h=input(false,'.pdf')+'<p class="hint">Extrai texto e tenta separar colunas. Tabelas complexas podem precisar de ajustes.</p>'+btn();break;case'wordpdf':h=officeInput('.docx')+'<p class="hint">Conversão básica de DOCX; layout complexo pode mudar.</p>'+btn();break;case'pptpdf':h=officeInput('.pptx')+'<p class="hint">Converte o texto dos slides. Imagens, fundos e gráficos não são preservados nesta versão.</p>'+btn();break;case'excelpdf':h=officeInput('.xlsx,.xls')+'<p class="hint">Gera PDF das células; planilhas largas podem ser reduzidas.</p>'+btn();break;case'compress':h=input()+field('quality','Qualidade JPEG (0.3 a 0.95)','0.7','number')+'<p class="hint">Transforma páginas em imagens e pode eliminar texto selecionável, formulários e links. Use em cópias, não em documentos oficiais.</p>'+btn();break;case'ocr':h=input()+field('lang','Idioma OCR (por ou eng)','por')+'<p class="hint">Baixa o motor OCR na primeira utilização. Gera arquivo TXT; a precisão depende da qualidade do documento.</p>'+btn();break;case'forms':h=field('txt','Título do formulário','Meu formulário')+field('fields','Nomes dos campos separados por vírgula','Nome, Telefone, Endereço')+btn();break;case'workflow':h=input(true)+btn()+'<p class="hint">Junta os PDFs e numera todas as páginas automaticamente.</p>';break;case'remove':h=input()+field('range','Páginas a remover (ex.: 2,4-5)','2')+btn();break;case'extract':h=input()+field('range','Páginas a extrair (ex.: 1-3)','1')+btn();break;case'merge':h=input(true)+btn();break;case'split':h=input()+field('range','Páginas (ex.: 1-3,5)','1-2')+btn();break;case'organize':h=input()+field('range','Nova ordem de páginas (ex.: 3,1,2)','1')+btn();break;case'rotate':h=input()+field('angle','Ângulo','90','number')+btn();break;case'watermark':h=input()+field('txt','Texto da marca d’água','MEU PDF')+btn();break;case'numbers':h=input()+btn();break;case'edit':h=input()+field('page','Página','1','number')+field('txt','Texto a adicionar','Meu texto')+field('x','Distância da esquerda (pontos)','40','number')+field('y','Distância do topo (pontos)','60','number')+btn();break;case'sign':h=input()+field('page','Página','1','number')+field('txt','Assinatura digitada','Seu nome')+field('x','Distância da esquerda (pontos)','40','number')+field('y','Distância do topo (pontos)','80','number')+btn()+'<p class="hint">Assinatura visual digitada. Não é assinatura digital com certificado nem comprova identidade.</p>';break;case'crop':h=input()+field('margin','Margem para recortar em pontos','25','number')+btn();break;case'compare':h=input(true)+btn()+'<p class="hint">Selecione exatamente 2 PDFs. A comparação é textual, não visual.</p>';break;case'markdown':h=input()+btn();break;case'pdfjpg':h=input()+field('page','Página para converter','1','number')+btn();break;case'imgpdf':h=input(true,'image/*')+btn();break;case'imageconvert':h=input(false,'image/*')+'<label class="field">Formato</label><select id="fmt"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option></select>'+btn();break;case'resize':h=input(false,'image/*')+field('width','Nova largura em pixels','800','number')+btn();break;case'html':h='<p class="hint">Converte texto e HTML básico, sem scripts ou folhas CSS externas.</p><textarea id="txt" placeholder="<h1>Meu documento</h1><p>Conteúdo...</p>"></textarea>'+btn();break;case'qr':h=field('txt','Link ou texto','https://exemplo.com')+btn();break}content.innerHTML=h;get('go').onclick=()=>process(mode).catch(e=>{console.error(e);status('Erro: '+e.message,true)})}
-function parsePages(s,max){let a=[];for(let item of s.split(',')){let m=item.trim().match(/^(\d+)(?:-(\d+))?$/);if(!m)throw Error('Use números separados por vírgulas, como 1-3,5');let x=+m[1],y=m[2]?+m[2]:x;if(x<1||y>max||x>y)throw Error('Página fora do intervalo');for(let n=x;n<=y;n++)a.push(n-1)}return a}async function pdfText(f){if(!window.pdfjsLib)throw Error('Biblioteca de leitura de PDF indisponível');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';let doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,arr=[];for(let i=1;i<=doc.numPages;i++){let p=await doc.getPage(i),t=await p.getTextContent();arr.push(t.items.map(x=>x.str).join(' '))}return arr}
-
-async function extraProcess(mode,fs){
- const f=fs[0];
- if(mode==='forms'){
-  const doc=await PDFLib.PDFDocument.create(),form=doc.getForm();let names=get('fields').value.split(',').map(x=>x.trim()).filter(Boolean);
-  if(!names.length||names.length>12)throw Error('Informe de 1 a 12 campos');
-  const p=doc.addPage([595,842]),font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
-  p.drawText(get('txt').value.replace(/[^\x20-\x7E]/g,'').slice(0,70),{x:40,y:790,size:20,font});
-  names.forEach((name,i)=>{let y=740-i*52;let safe=name.replace(/[^\x20-\x7E]/g,'').slice(0,50)||`Campo ${i+1}`;p.drawText(safe,{x:40,y:y+23,size:12,font});let field=form.createTextField(`campo_${i+1}`);field.addToPage(p,{x:40,y,width:500,height:23,borderWidth:1})});
-  await outputPdf(doc,'formulario-preenchivel.pdf');return;
- }
- if(!f)throw Error('Escolha um PDF');
- if(['remove','extract'].includes(mode)){
-  let src=await loadPdf(f),selection=parsePages(get('range').value,src.getPageCount());
-  let ids=mode==='remove'?src.getPageIndices().filter(i=>!selection.includes(i)):selection;
-  if(!ids.length)throw Error('O documento não pode ficar sem páginas');let out=await PDFLib.PDFDocument.create();
-  (await out.copyPages(src,ids)).forEach(p=>out.addPage(p));await outputPdf(out,mode==='remove'?'paginas-removidas.pdf':'paginas-extraidas.pdf');return;
- }
- if(mode==='workflow'){
-  let out=await PDFLib.PDFDocument.create();for(let file of fs){let src=await loadPdf(file);(await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p))}
-  let font=await out.embedFont(PDFLib.StandardFonts.Helvetica);out.getPages().forEach((p,i)=>{let w=p.getWidth();p.drawText(`${i+1} / ${out.getPageCount()}`,{x:w/2-14,y:18,size:10,font})});
-  await outputPdf(out,'fluxo-pdf-numerado.pdf');return;
- }
- if(!window.pdfjsLib)throw Error('Biblioteca de leitura PDF indisponível');
- pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
- let src=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
- if(src.numPages>80)throw Error('Limite de 80 páginas nesta ferramenta, para proteger a memória do aparelho');
- if(mode==='ocr'){
-  if(!window.Tesseract){await new Promise((resolve,reject)=>{let script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';script.onload=resolve;script.onerror=()=>reject(Error('Não foi possível carregar o OCR'));document.head.appendChild(script)})}
-  let lang=get('lang').value.trim();if(!['por','eng'].includes(lang))throw Error('Use por ou eng');
-  const worker=await Tesseract.createWorker(lang);let pages=[];
-  try{for(let i=1;i<=src.numPages;i++){status(`OCR: página ${i} de ${src.numPages}`);let page=await src.getPage(i),v=page.getViewport({scale:1.6}),canvas=document.createElement('canvas');canvas.width=Math.ceil(v.width);canvas.height=Math.ceil(v.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:v}).promise;let result=await worker.recognize(canvas);pages.push(`PÁGINA ${i}\n${result.data.text}`);canvas.width=canvas.height=0}}
-  finally{await worker.terminate()}
-  download(new Blob([pages.join('\n\n')],{type:'text/plain;charset=utf-8'}),'texto-ocr.txt');return;
- }
- if(mode==='compress'){
-  if(!window.jspdf)throw Error('Biblioteca jsPDF indisponível');let quality=Number(get('quality').value);if(!(quality>=.3&&quality<=.95))throw Error('Qualidade entre 0.3 e 0.95');
-  let out=null;for(let i=1;i<=src.numPages;i++){
-   status(`Comprimindo página ${i} de ${src.numPages}`);let page=await src.getPage(i),v=page.getViewport({scale:1.15}),canvas=document.createElement('canvas');canvas.width=Math.ceil(v.width);canvas.height=Math.ceil(v.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:v}).promise;
-   let jpg=canvas.toDataURL('image/jpeg',quality),w=v.width,h=v.height;
-   if(!out)out=new jspdf.jsPDF({orientation:w>h?'landscape':'portrait',unit:'pt',format:[w,h],compress:true});else out.addPage([w,h],w>h?'landscape':'portrait');out.addImage(jpg,'JPEG',0,0,w,h);canvas.width=canvas.height=0;
-  }out.save('pdf-comprimido-imagens.pdf');return;
- }
-}
-
-async function process(mode){let fs=files(),f=fs[0];status('Processando...');if(!['qr','html'].includes(mode)&&!f)throw Error('Selecione um arquivo primeiro');if(!['qr','html','forms','pdfjpg','markdown','compare','imageconvert','resize','pdfword','pdfppt','pdfexcel','wordpdf','pptpdf','excelpdf'].includes(mode))ensure();if(['ocr','compress','forms','workflow','remove','extract'].includes(mode)){await extraProcess(mode,fs);status('Arquivo gerado! Confira os downloads.');window.recordPdfAction?.(mode);return}if(['pdfword','pdfppt','pdfexcel','wordpdf','pptpdf','excelpdf'].includes(mode)){await officeConvert(mode,f);status('Arquivo gerado! Confira os downloads.');window.recordPdfAction?.(mode);return}if(mode==='merge'){let out=await PDFLib.PDFDocument.create();for(let file of fs){let src=await loadPdf(file);let pages=await out.copyPages(src,src.getPageIndices());pages.forEach(p=>out.addPage(p))}await outputPdf(out,'meu-pdf-unido.pdf')}
-else if(['split','organize'].includes(mode)){let src=await loadPdf(f),indices=parsePages(get('range').value,src.getPageCount()),out=await PDFLib.PDFDocument.create();for(let p of await out.copyPages(src,indices))out.addPage(p);await outputPdf(out,mode==='split'?'meu-pdf-extraido.pdf':'meu-pdf-organizado.pdf')}
-else if(['rotate','watermark','numbers','edit','sign','crop'].includes(mode)){let doc=await loadPdf(f),pages=doc.getPages(),font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);for(let i=0;i<pages.length;i++){let p=pages[i],{width:w,height:h}=p.getSize();if(mode==='rotate'){let a=+get('angle').value;if(![0,90,180,270,-90,-180,-270].includes(a))throw Error('Use 0, 90, 180 ou 270 graus');p.setRotation(PDFLib.degrees(((p.getRotation().angle+a)%360+360)%360))}if(mode==='watermark')p.drawText(get('txt').value,{x:Math.max(20,w*.16),y:h*.5,size:Math.min(48,w/12),font,color:PDFLib.rgb(.7,.3,.3),opacity:.25,rotate:PDFLib.degrees(30)});if(mode==='numbers')p.drawText(`${i+1} / ${pages.length}`,{x:w/2-15,y:20,size:10,font,color:PDFLib.rgb(.3,.3,.3)});if(mode==='crop'){let m=+get('margin').value;if(m<0||m*2>=Math.min(w,h))throw Error('Margem inválida');p.setCropBox(m,m,w-2*m,h-2*m)}}if(['edit','sign'].includes(mode)){let p=pages[pageNumber(doc)],{height:h}=p.getSize(),x=+get('x').value,y=+get('y').value;if(!Number.isFinite(x)||!Number.isFinite(y))throw Error('Coordenadas inválidas');let txt=get('txt').value;if(/[^\x00-\xFF]/.test(txt))throw Error('Para este editor simples, use texto em caracteres latinos');p.drawText(txt,{x,y:h-y,size:mode==='sign'?23:15,font,color:PDFLib.rgb(.1,.2,.5)})}await outputPdf(doc,'meu-pdf-editado.pdf')}
-else if(mode==='imgpdf'){let doc=await PDFLib.PDFDocument.create();for(let file of fs){let bytes=await file.arrayBuffer(),img;if(file.type==='image/png')img=await doc.embedPng(bytes);else if(file.type==='image/jpeg')img=await doc.embedJpg(bytes);else throw Error('Use imagens JPG ou PNG');let scale=Math.min(595/img.width,842/img.height,1),w=img.width*scale,h=img.height*scale,p=doc.addPage([595,842]);p.drawImage(img,{x:(595-w)/2,y:(842-h)/2,width:w,height:h})}await outputPdf(doc,'imagens-meu-pdf.pdf')}
-else if(mode==='pdfjpg'){if(!window.pdfjsLib)throw Error('Biblioteca PDF indisponível');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';let doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,n=+get('page').value;if(n<1||n>doc.numPages)throw Error('Página inválida');let p=await doc.getPage(n),v=p.getViewport({scale:2}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;download(await new Promise(r=>c.toBlob(r,'image/jpeg',.92)),`pagina-${n}.jpg`)}
-else if(mode==='markdown'){let pages=await pdfText(f);download(new Blob([pages.map((s,i)=>`## Página ${i+1}\n\n${s}`).join('\n\n')],{type:'text/markdown'}),'meu-pdf.md')}
-else if(mode==='compare'){if(fs.length!==2)throw Error('Selecione exatamente 2 PDFs');let a=(await pdfText(fs[0])).join('\n'),b=(await pdfText(fs[1])).join('\n');let linesA=a.split('\n'),linesB=b.split('\n'),diff=[];for(let i=0;i<Math.max(linesA.length,linesB.length);i++)if(linesA[i]!==linesB[i])diff.push(`Trecho ${i+1}\nA: ${linesA[i]||'(vazio)'}\nB: ${linesB[i]||'(vazio)'}`);download(new Blob([diff.join('\n\n')||'Não foram encontradas diferenças no texto extraído.'],{type:'text/plain'}),'comparacao.txt')}
-else if(['imageconvert','resize'].includes(mode)){let img=await createImageBitmap(f),c=document.createElement('canvas'),w=mode==='resize'?+get('width').value:img.width;if(w<1||w>12000)throw Error('Largura inválida');c.width=w;c.height=Math.round(img.height*w/img.width);c.getContext('2d').drawImage(img,0,0,c.width,c.height);let fmt=mode==='resize'?'image/png':get('fmt').value;download(await new Promise(r=>c.toBlob(r,fmt,.92)),`imagem.${fmt==='image/png'?'png':'jpg'}`);img.close()}
-else if(mode==='html'){if(!window.jspdf)throw Error('Biblioteca PDF indisponível');let doc=new jspdf.jsPDF(),div=document.createElement('div');div.innerHTML=get('txt').value;let text=div.textContent||'';let lines=doc.splitTextToSize(text,175),y=20;for(let line of lines){if(y>280){doc.addPage();y=20}doc.text(line,18,y);y+=7}doc.save('documento.pdf')}
-else if(mode==='qr'){let val=get('txt').value.trim();if(!val)throw Error('Digite um texto');let script=document.getElementById('qrscript');if(!window.QRCode){await new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}let div=document.createElement('div');div.style.display='none';document.body.appendChild(div);new QRCode(div,{text:val,width:512,height:512});await new Promise(r=>setTimeout(r,250));let canvas=div.querySelector('canvas');if(!canvas)throw Error('Não foi possível gerar QR Code');download(await new Promise(r=>canvas.toBlob(r)),'meu-qr.png');div.remove()}
-status('Arquivo gerado! Confira os downloads do navegador.');window.recordPdfAction?.(mode)}
+  <section id="tLive" class="card" hidden>
+    <label>Campeonato / X-Treino<select id="camp"></select></label>
+    <label>Título da live<input id="titulo" maxlength="80" placeholder="X-Treino ao vivo" autocomplete="off"></label>
+    <div style="margin-top:10px;font-weight:700;font-size:14px">Qualidade</div>
+    <div class="ops" role="group" aria-label="Qualidade"><button type="button" data-q="720p" class="on" aria-pressed="true">720p (1,5 Mbps)</button><button type="button" data-q="480p" aria-pressed="false">480p (0,8 Mbps)</button></div>
+    <p>Na janela do navegador, marque <b>"Compartilhar áudio"</b> para enviar o som (Chrome/Edge no Windows). Sem isso, vai só a imagem.</p>
+    <button id="bt" type="button">🔴 TRANSMITIR</button>
+    <div class="num"><div><b id="nEsp">0</b><span>espectadores<br>(máx. <span id="nMax">—</span>)</span></div><div><b id="nUp">—</b><span>upload usado</span></div><div><b id="nTempo">00:00:00</b><span>no ar</span></div></div>
+    <video id="prev" muted playsinline autoplay aria-label="Prévia do que está sendo transmitido"></video>
+  </section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" integrity="sha384-ZaR6mWzmJtrRibZ1Vm7SoHFr8OXjyAuGAXalGDKqbxFT18oi/z+oZLIRFkpeNor1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
+<script>
+/* Configuração pública do Firebase (a mesma do index.html; não é segredo). */
+firebase.initializeApp({apiKey:"AIzaSyAo•••••••••••••••••••••••••••••••",authDomain:"analista-ff.firebaseapp.com",projectId:"analista-ff",storageBucket:"analista-ff.firebasestorage.app",messagingSenderId:"1057472479988",appId:"1:1057472479988:web:39a86ce56880d3641554a1"});
 </script>
 <script type="module">
-// Configuração Web do projeto MEU PDF.
-// As chaves de configuração WEB não são senhas. Proteja os dados com Firebase Security Rules.
-const firebaseConfig = {
-  apiKey: "AIzaSyCMKGU3zF-MXmV6dDPbWSga4MkZXHINKfU",
-  authDomain: "meu-pdf-dffb3.firebaseapp.com",
-  projectId: "meu-pdf-dffb3",
-  storageBucket: "meu-pdf-dffb3.firebasestorage.app",
-  messagingSenderId: "737525929636",
-  appId: "1:737525929636:web:5da2d32d5193627c903831",
-  measurementId: "G-SGLCZFRV6H"
-};
-const configured = !Object.values(firebaseConfig).some(x=>x.includes('COLE_'));
-const ADMIN_UID='HMYijuHEhReTsgOfAIJbM6VHs8g2';
-const authDlg=document.getElementById('authDlg'), message=document.getElementById('authMessage');
-const authProviders=document.getElementById('authProviders'),accountArea=document.getElementById('accountArea');
-const showMessage=t=>message.textContent=t;
-const openAuth=(title)=>{document.getElementById('authTitle').textContent=title;authProviders.hidden=false;accountArea.hidden=true;showMessage(configured?'Escolha um provedor para continuar.':'Configure primeiro o Firebase no index.html.');authDlg.showModal()};
-document.getElementById('loginBtn').onclick=()=>openAuth('Entrar no MEU PDF');
-document.getElementById('registerBtn').onclick=()=>openAuth('Criar conta no MEU PDF');
-document.getElementById('authClose').onclick=()=>authDlg.close();
-let auth=null,db=null,authSdk=null,dbSdk=null;
-if(configured){
- try{
-  const [{initializeApp},a,d]=await Promise.all([
-   import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),
-   import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'),
-   import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')]);
-  authSdk=a;dbSdk=d;
-  const app=initializeApp(firebaseConfig);auth=a.getAuth(app);db=d.getFirestore(app);
-  await a.setPersistence(auth,a.browserLocalPersistence);
-  a.onAuthStateChanged(auth,user=>{
-   document.getElementById('loginBtn').hidden=!!user;document.getElementById('registerBtn').hidden=!!user;
-   document.getElementById('accountBtn').hidden=!user;document.getElementById('logoutBtn').hidden=!user;
-   document.getElementById('userLabel').textContent=user?.displayName||user?.email||'';
-   document.getElementById('adminBtn').hidden=!(user?.uid===ADMIN_UID);
-   if(user){dbSdk.setDoc(dbSdk.doc(db,'users',user.uid),{name:user.displayName||'',email:user.email||'',lastSeen:dbSdk.serverTimestamp()},{merge:true}).catch(console.warn)}
-  });
- }catch(err){showMessage('Erro ao carregar Firebase: '+err.message)}
-}
-authProviders.addEventListener('click',async e=>{
- const btn=e.target.closest('[data-provider]');if(!btn)return;
- if(!auth){showMessage('Configure o Firebase antes de entrar.');return}
- const provider=btn.dataset.provider;
- const p=provider==='google'?new authSdk.GoogleAuthProvider():provider==='facebook'?new authSdk.FacebookAuthProvider():new authSdk.TwitterAuthProvider();
- try{showMessage('Abrindo autenticação oficial...');await authSdk.signInWithPopup(auth,p);authDlg.close()}
- catch(err){if(err.code==='auth/popup-blocked'||err.code==='auth/cancelled-popup-request'){
-  try{await authSdk.signInWithRedirect(auth,p)}catch(e2){showMessage('Falha ao entrar: '+e2.message)}
- }else{showMessage('Não foi possível entrar: '+err.message+' Verifique o provedor e domínio autorizado no Firebase.')}}
-});
-document.getElementById('adminBtn').onclick=async()=>{
- const user=auth?.currentUser;
- if(!user || user.uid!==ADMIN_UID)return;
- const panel=document.getElementById('adminDlg');panel.showModal();
- const status=document.getElementById('admStatus'),list=document.getElementById('admList');
- status.textContent='Consultando usuários...';list.replaceChildren();
- try{
-  const snap=await dbSdk.getDocs(dbSdk.query(dbSdk.collection(db,'users'),dbSdk.limit(500)));
-  document.getElementById('admUsers').textContent=snap.size+(snap.size===500?'+':'');
-  let recent=0;const week=Date.now()-7*86400000;
-  snap.forEach(d=>{let v=d.data();if(v.lastSeen?.toMillis?.()>=week)recent++;
-   let row=document.createElement('article');row.textContent=(v.name||'Usuário')+' • '+(v.email||'Sem e-mail')+' • Último acesso: '+(v.lastSeen?.toDate?.().toLocaleString('pt-BR')||'Não registrado');list.append(row)
-  });
-  document.getElementById('admRecent').textContent=recent;
-  document.getElementById('admHist').textContent='Por usuário';
-  status.textContent='Mostrando até 500 cadastros. Últimos acessos = usuários com atividade nos últimos 7 dias. O painel depende das regras de administrador do Firestore.';
- }catch(e){status.textContent='Acesso não autorizado ou erro de conexão. Para habilitar este painel com segurança, configure o UID do administrador nas regras do Firestore. '+e.code;}
-};
-document.getElementById('logoutBtn').onclick=async()=>{if(auth)await authSdk.signOut(auth)};
-document.getElementById('accountBtn').onclick=async()=>{
- openAuth('Minha conta');authProviders.hidden=true;accountArea.hidden=false;
- const el=document.getElementById('historyItems');el.textContent='Carregando histórico...';
- try{const snap=await dbSdk.getDocs(dbSdk.query(dbSdk.collection(db,'users',auth.currentUser.uid,'history'),dbSdk.orderBy('createdAt','desc'),dbSdk.limit(30)));
- el.replaceChildren();if(snap.empty)el.textContent='Nenhuma ferramenta utilizada ainda.';
- snap.forEach(doc=>{const p=document.createElement('p');const v=doc.data();p.textContent=(v.tool||'Ferramenta')+' • '+(v.createdAt?.toDate()?.toLocaleString('pt-BR')||'recentemente');el.appendChild(p)})
- }catch(e){el.textContent='Não foi possível carregar o histórico. Confira as regras do Firestore.'}
-};
-window.recordPdfAction=async mode=>{
- if(!auth?.currentUser||!db)return;
- try{await dbSdk.addDoc(dbSdk.collection(db,'users',auth.currentUser.uid,'history'),{tool:mode,createdAt:dbSdk.serverTimestamp()})}
- catch(e){console.warn('Histórico não salvo',e)}
-};
-</script>
+/* v12.18.0 — Transmissor P2P pelo PC. Mesma sinalização do APK: liveSinal/{meuUid}/espectadores/{id}.
+   Para cada espectador novo: 1 RTCPeerConnection, oferta (com candidatos, só STUN) → resposta. Sem servidor de vídeo. */
+import { ICE, esperaIce } from './live-player.js?v=12.18.0';
+const $ = (id) => document.getElementById(id), auth = firebase.auth(), db = firebase.firestore(), FV = firebase.firestore.FieldValue;
+const KBPS = { '720p': 1500, '480p': 800 }, MAX_MS = 4 * 3600e3, AVISO_MS = MAX_MS - 15 * 60e3, PARADO_MS = 120e3;
+let qual = '720p', fluxo = null, peers = new Map(), desCol = null, desTr = null, desLive = null, limite = 1, upMbps = 0, inicio = 0,
+  rel = 0, monitor = 0, offlineDesde = 0, apertos = 0, noAr = false, campIds = [], ultBytes = 0, ultT = 0;
+const aviso = (t) => { $('aviso').textContent = t || ''; };
+const tela = (q) => ['tCel', 'tLogin', 'tSem', 'tLive'].forEach((k) => { $(k).hidden = k !== q; });
+const hms = (s) => [s / 3600, s / 60 % 60, s % 60].map((x) => String(Math.floor(x)).padStart(2, '0')).join(':');
+const MOTIVO = { suspenso: 'Sua live foi suspensa pelo ANALISTA PRO.', banido: 'Esta conta não pode mais transmitir.', encerrada_pelo_admin: 'O ANALISTA PRO encerrou esta live.',
+  parado_pelo_admin: 'O ANALISTA PRO encerrou todas as lives.', duracao_max: 'A live chegou ao tempo máximo (4 h).', sem_internet: 'Transmissão encerrada: sem internet por 60 s.', parou: 'Transmissão encerrada.' };
 
-<script>
-const infoPages={
- about:['Sobre o MEU PDF','<p>O MEU PDF reúne ferramentas para organizar, converter, editar e trabalhar com documentos PDF e imagens no computador ou celular. Algumas funções avançadas ainda podem estar em desenvolvimento.</p>'],
- how:['Como usar','<p>Escolha uma categoria, abra a ferramenta desejada, selecione seu documento ou imagem e toque em Processar e baixar. No celular, o seletor de fotos ou arquivos depende do sistema operacional.</p><p>O login Google é opcional para usar ferramentas gratuitas; quando conectado, seu histórico de utilização pode ser salvo no Firebase.</p>'],
- privacy:['Privacidade','<p>O login Google usa Firebase Authentication. Quando você entra, o site pode armazenar nome, e-mail, identificador da conta, último acesso e histórico de ferramentas no Firestore.</p><p>As ferramentas que processam arquivos localmente não enviam o conteúdo desses documentos ao Firestore. Recursos futuros de nuvem ou IA precisarão de informações adicionais de privacidade.</p><p>Para solicitar informações ou exclusão de dados, escreva para <a href="mailto:adm.oanalistapro@gmail.com">adm.oanalistapro@gmail.com</a>.</p>'],
- terms:['Termos de uso','<p>Use o MEU PDF apenas com arquivos que você tenha autorização para processar. Confira o resultado antes de utilizar documentos importantes.</p><p>Conversões podem alterar formatação, e algumas ferramentas não são adequadas para documentos sigilosos ou operações com exigências legais específicas. Este texto é informativo e deverá ser revisado antes do lançamento comercial.</p>'],
- contact:['Contato','<p>Entre em contato pelo e-mail <a href="mailto:adm.oanalistapro@gmail.com">adm.oanalistapro@gmail.com</a> para dúvidas, sugestões ou suporte.</p>'],
- help:['Central de ajuda','<p>Pesquise uma dúvida sobre as ferramentas. As respostas abaixo são orientações reais sobre o funcionamento do site, não um chat com IA.</p><input id="helpSearch" class="help-input" placeholder="Ex.: juntar PDF, login, fotos, downloads" aria-label="Pesquisar dúvidas"><div class="help-list" id="helpList"></div>']
-};
-const helpFaq=[
- ['Como juntar arquivos PDF?','Abra Organizar PDF → Juntar PDF, escolha dois ou mais PDFs e toque em Processar e baixar.'],
- ['Como transformar uma foto em PDF?','Abra Converter imagens → JPG para PDF ou Digitalize e transforme em PDF. No celular, escolha a galeria quando o sistema oferecer essa opção.'],
- ['Como dividir ou remover páginas?','Em Organizar PDF, use Dividir PDF ou Remover páginas e informe os números das páginas.'],
- ['Onde fica o arquivo convertido?','Normalmente ele aparece na pasta Downloads do navegador ou no gerenciador de arquivos do aparelho.'],
- ['Como entrar com Google?','Toque em Entrar ou Registre-se e escolha Continuar com Google. A autenticação é realizada pelo Google e Firebase.'],
- ['Meus PDFs ficam salvos na conta?','Não automaticamente. O histórico pode ser salvo na conta, mas o armazenamento dos PDFs na nuvem ainda não está habilitado.'],
- ['Por que a conversão mudou a formatação?','Conversores básicos de Office e PDF podem extrair apenas texto ou transformar páginas em imagens. Confira o documento final.'],
- ['Por que uma ferramenta aparece em preparação?','Ela ainda não foi implementada ou validada. Não é possível usá-la até uma atualização.'],
- ['Como usar OCR?','Abra OCR PDF, selecione um PDF digitalizado e processe. O reconhecimento pode falhar em fotos desfocadas ou textos pequenos.']
-];
-function renderHelp(q=''){let el=document.getElementById('helpList');el.replaceChildren();let found=helpFaq.filter(x=>x.join(' ').toLocaleLowerCase('pt-BR').includes(q.toLocaleLowerCase('pt-BR')));for(let [question,answer] of found){let d=document.createElement('details'),summary=document.createElement('summary'),p=document.createElement('p');summary.textContent=question;p.textContent=answer;d.append(summary,p);el.append(d)}if(!found.length)el.textContent='Não encontrei essa dúvida. Tente outro termo.'}
-document.querySelectorAll('[data-info]').forEach(b=>b.addEventListener('click',()=>{let [title,body]=infoPages[b.dataset.info];document.getElementById('infoTitle').textContent=title;document.getElementById('infoBody').innerHTML=body;document.getElementById('infoDlg').showModal();if(b.dataset.info==='help'){renderHelp();document.getElementById('helpSearch').oninput=e=>renderHelp(e.target.value)}}));
+if (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || !navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) tela('tCel');
+else auth.onAuthStateChanged((u) => { if (!u || u.isAnonymous) return tela('tLogin'); confere(u); });
+$('entrar').onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch((e) => aviso('Não deu para entrar: ' + (e.code || e.message)));
+$('sair').onclick = () => auth.signOut();
+document.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { if (noAr) return; qual = b.dataset.q; document.querySelectorAll('[data-q]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); });
+
+/* Só transmissor aprovado (liveTransmissores/{uid}, escrito só pelo super admin). As regras conferem de novo em cada escrita. */
+function confere(u) {
+  if (desTr) desTr();
+  desTr = db.collection('liveTransmissores').doc(u.uid).onSnapshot((d) => {
+    const t = d.exists ? d.data() : null;
+    if (!t || t.status !== 'aprovado') {
+      if (noAr) encerra(t && t.status === 'banido' ? 'banido' : 'suspenso');
+      tela('tSem'); $('semT').textContent = t && t.status === 'suspenso' ? 'Live suspensa' : 'Sem permissão';
+      $('semM').textContent = t && t.status !== 'aprovado' ? (MOTIVO[t.status] || '') + ' ' + (t.motivo || '') : 'Esta conta não está aprovada para transmitir. Peça permissão no painel do ANALISTA PRO.';
+      return;
+    }
+    if ($('tLive').hidden) { tela('tLive'); campeonatos(u.uid); }
+  }, () => tela('tSem'));
+}
+async function campeonatos(uid) {
+  const nomes = ['X-Treino Diário'], ids = ['pc-' + uid];
+  try { const d = await db.collection('pcCheckin').doc('pc-' + uid).get(); const x = d.exists ? d.data() : {};
+    if (x.treino) nomes[0] = x.treino; (x.checkins || []).forEach((c) => { if (c && c.k) { nomes.push(c.nome || c.k); ids.push('pc-' + uid + '__' + c.k); } }); } catch (e) {}
+  campIds = ids; $('camp').innerHTML = nomes.map((n, i) => `<option value="${i}"></option>`).join('');
+  [...$('camp').options].forEach((o, i) => { o.textContent = nomes[i]; });
+}
+
+/* Mede o upload: grava 2× um bloco de 512 KB no Firestore (liveTeste/{uid}) e cronometra. Limite = upload × 0,75 ÷ bitrate. */
+async function medeUpload(uid) {
+  const bloco = 'x'.repeat(512 * 1024), ref = db.collection('liveTeste').doc(uid); let melhor = 0;
+  for (let i = 0; i < 2; i++) { const t0 = performance.now(); await ref.set({ b: bloco }); const s = (performance.now() - t0) / 1000; melhor = Math.max(melhor, (bloco.length * 8 / 1e6) / s); }
+  ref.delete().catch(() => {});
+  return melhor;
+}
+const calcLimite = () => Math.max(1, Math.floor(upMbps * 0.75 * 1000 / KBPS[qual]));
+
+$('bt').onclick = () => (noAr ? encerra('parou') : comeca());
+async function comeca() {
+  const u = auth.currentUser; if (!u) return; $('bt').disabled = true; aviso('Medindo a sua internet…');
+  try {
+    upMbps = await medeUpload(u.uid); limite = calcLimite();
+    const cel = navigator.connection && navigator.connection.type === 'cellular' ? ' Use Wi-Fi para mais espectadores.' : '';
+    aviso(`Upload medido: ${upMbps.toFixed(1)} Mbps → até ${limite} espectador(es) em ${qual}.${cel} Escolha a tela ou a janela do emulador…`);
+    const [w, h] = qual === '720p' ? [1280, 720] : [854, 480];
+    fluxo = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 30, max: 30 } }, audio: true, systemAudio: 'include', selfBrowserSurface: 'exclude' });
+    fluxo.getVideoTracks()[0].contentHint = 'motion';
+    fluxo.getVideoTracks()[0].onended = () => encerra('parou');
+    $('prev').srcObject = fluxo;
+    if (!fluxo.getAudioTracks().length) aviso('Sem som: na janela de compartilhar, marque "Compartilhar áudio". Seguindo só com imagem.');
+    // limpa conexões velhas de lives anteriores e liga a live (as regras só deixam se estiver aprovado)
+    const velhas = await db.collection('liveSinal').doc(u.uid).collection('espectadores').get(); velhas.forEach((d) => d.ref.delete().catch(() => {}));
+    const titulo = ($('titulo').value.trim() || 'X-Treino ao vivo').slice(0, 80), camp = campIds[+$('camp').value] || '';
+    await db.collection('lives').doc(u.uid).set({ status: 'live', titulo, campeonatoId: camp, inicio: FV.serverTimestamp() });
+    db.collection('liveLogs').add({ tipo: 'live_iniciada', alvo: u.uid, por: u.uid, detalhe: titulo, em: FV.serverTimestamp() }).catch(() => {});
+    noAr = true; inicio = Date.now(); $('bt').textContent = '■ PARAR'; $('nMax').textContent = limite; $('bt').disabled = false;
+    desLive = db.collection('lives').doc(u.uid).onSnapshot((d) => { const x = d.data(); if (noAr && x && x.status === 'off') encerra(x.motivo || 'encerrada_pelo_admin', true); });
+    desCol = db.collection('liveSinal').doc(u.uid).collection('espectadores').onSnapshot((sn) => sn.docChanges().forEach((c) => sinal(c, u.uid)), () => {});
+    rel = setInterval(relogio, 1000); monitor = setInterval(() => vigia(u.uid), 5000);
+  } catch (e) {
+    $('bt').disabled = false; parar();
+    aviso(e && e.name === 'NotAllowedError' ? 'Você cancelou a escolha da tela.' : e && e.code === 'permission-denied' ? 'Sem permissão para transmitir.' : 'Não deu para começar: ' + (e && (e.message || e.code)));
+  }
+}
+function ativos() { let n = 0; peers.forEach((p) => { if (p.ok) n++; }); return n; }
+async function sinal(c, uid) {
+  const id = c.doc.id, x = c.doc.data() || {}, ref = c.doc.ref;
+  if (c.type === 'removed') { fecha(id); return; }
+  let p = peers.get(id);
+  if (!p) {
+    if (x.offer || x.estado) return;                       // conexão antiga já atendida
+    if (peers.size >= limite) { ref.update({ estado: 'cheia', vistoT: FV.serverTimestamp() }).catch(() => {}); return; }
+    const pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' });
+    p = { pc, ref, ok: false, visto: Date.now(), resp: false, desde: Date.now() }; peers.set(id, p);
+    fluxo.getTracks().forEach((t) => pc.addTrack(t, fluxo));
+    pc.getSenders().forEach((s) => { if (s.track && s.track.kind === 'video') bitrate(s); });
+    pc.onconnectionstatechange = () => { const st = pc.connectionState; p.ok = st === 'connected'; if (st === 'failed' || st === 'closed') { fecha(id); ref.delete().catch(() => {}); } conta(); };
+    try {
+      await pc.setLocalDescription(await pc.createOffer()); await esperaIce(pc);
+      await ref.update({ offer: pc.localDescription.sdp, estado: 'ok', vistoT: FV.serverTimestamp() });
+    } catch (e) { fecha(id); }
+    return;
+  }
+  if (x.vistoV && x.vistoV.toMillis) p.visto = Math.max(p.visto, x.vistoV.toMillis());
+  if (x.answer && !p.resp) { p.resp = true; p.pc.setRemoteDescription({ type: 'answer', sdp: x.answer }).catch(() => fecha(id)); }
+}
+function bitrate(s) {
+  const prm = s.getParameters(); if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}];
+  prm.encodings.forEach((e) => { e.maxBitrate = KBPS[qual] * 1000; e.maxFramerate = 30; });
+  prm.degradationPreference = 'maintain-framerate';
+  s.setParameters(prm).catch(() => {});
+}
+function fecha(id) { const p = peers.get(id); if (!p) return; peers.delete(id); try { p.pc.close(); } catch (e) {} conta(); }
+function conta() { $('nEsp').textContent = ativos(); }
+function relogio() {
+  const t = Date.now() - inicio; $('nTempo').textContent = hms(t / 1000);
+  if (t >= MAX_MS) encerra('duracao_max'); else if (t >= AVISO_MS && t < AVISO_MS + 1000) aviso('A live encerra sozinha em 15 min (limite de 4 h).');
+}
+/* A cada 5 s: upload usado, conexões paradas (> 2 min sem sinal do espectador), aperto de banda (→ 480p) e queda de internet (60 s). */
+async function vigia(uid) {
+  let bytes = 0, aperto = 0, vivos = 0;
+  for (const [id, p] of peers) {
+    if (Date.now() - p.visto > PARADO_MS) { fecha(id); p.ref.delete().catch(() => {}); continue; }
+    try {
+      let banda = null; (await p.pc.getStats()).forEach((r) => { if (r.type === 'outbound-rtp') bytes += r.bytesSent || 0;
+        if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded' && r.availableOutgoingBitrate != null) banda = r.availableOutgoingBitrate; });
+      // estimativa de banda do próprio WebRTC para este espectador; abaixo de 80% do bitrate pedido = internet apertada
+      if (p.ok && banda != null && Date.now() - p.desde > 30e3) { vivos++; if (banda < KBPS[qual] * 1000 * 0.8) aperto++; }
+    } catch (e) {}
+  }
+  const agora = performance.now(); if (ultT) { const mbps = Math.max(0, (bytes - ultBytes) * 8 / ((agora - ultT) / 1000) / 1e6); $('nUp').textContent = mbps.toFixed(1) + ' Mbps'; } ultBytes = bytes; ultT = agora;
+  // metade ou mais dos espectadores com banda apertada por 15 s seguidos (só conta depois de 30 s de conexão, quando o WebRTC já subiu o bitrate): cai para 480p
+  apertos = vivos && aperto * 2 >= vivos ? apertos + 1 : 0;
+  if (qual === '720p' && apertos >= 3) {
+    qual = '480p'; limite = calcLimite(); $('nMax').textContent = limite;
+    peers.forEach((p) => p.pc.getSenders().forEach((s) => { if (s.track && s.track.kind === 'video') { const prm = s.getParameters(); (prm.encodings || []).forEach((e) => { e.maxBitrate = KBPS['480p'] * 1000; e.scaleResolutionDownBy = 1.5; }); s.setParameters(prm).catch(() => {}); } }));
+    aviso('Sua internet apertou: a live passou para 480p.');
+  }
+  if (!navigator.onLine) { offlineDesde = offlineDesde || Date.now(); aviso('Internet caiu. Reconectando…'); if (Date.now() - offlineDesde > 60e3) encerra('sem_internet'); }
+  else if (offlineDesde) { offlineDesde = 0; aviso(''); }
+}
+function parar() {
+  clearInterval(rel); clearInterval(monitor); rel = monitor = 0;
+  if (desCol) { desCol(); desCol = null; } if (desLive) { desLive(); desLive = null; }
+  peers.forEach((p, id) => { try { p.pc.close(); } catch (e) {} p.ref.delete().catch(() => {}); }); peers.clear();
+  if (fluxo) { fluxo.getTracks().forEach((t) => t.stop()); fluxo = null; } $('prev').srcObject = null;
+  noAr = false; ultT = 0; $('bt').textContent = '🔴 TRANSMITIR'; conta();
+}
+async function encerra(motivo, jaOff) {
+  if (!noAr) return; const u = auth.currentUser; parar(); aviso(MOTIVO[motivo] || 'Transmissão encerrada.');
+  if (!u) return;
+  if (!jaOff) await db.collection('lives').doc(u.uid).update({ status: 'off', fim: FV.serverTimestamp(), motivo }).catch(() => {});
+  db.collection('liveSinal').doc(u.uid).collection('espectadores').get().then((sn) => sn.forEach((d) => d.ref.delete().catch(() => {}))).catch(() => {});
+  db.collection('liveLogs').add({ tipo: 'live_encerrada', alvo: u.uid, por: u.uid, detalhe: motivo, em: FV.serverTimestamp() }).catch(() => {});
+}
+addEventListener('beforeunload', (e) => { if (noAr) { e.preventDefault(); e.returnValue = ''; } });
+addEventListener('pagehide', () => { if (noAr) encerra('parou'); });
+window.__APLiveT = { estado: () => ({ noAr, limite, upMbps, qual, peers: peers.size, ativos: ativos() }), setLimite: (n) => { limite = n; } };
 </script>
-</body></html>
+</body>
+</html>
