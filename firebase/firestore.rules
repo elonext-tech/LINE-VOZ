@@ -1,0 +1,212 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // LOGIN GOOGLE VERIFICADO
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    // PROTEÇÃO DO PROPRIETÁRIO
+    function owner() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/config/owner)
+        && get(/databases/$(database)/documents/config/owner).data.uid == request.auth.uid;
+    }
+
+    // DOCUMENTO DE ACESSO
+    function accessDoc() {
+      return get(/databases/$(database)/documents/access/$(request.auth.uid));
+    }
+
+    // VALIDAÇÃO DA SESSÃO
+    function activeAccess(sessionId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/access/$(request.auth.uid))
+        && accessDoc().data.sid == sessionId
+        && exists(/databases/$(database)/documents/sessions/$(sessionId)/members/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/allowed/$(request.auth.token.email.lower()))
+        && get(/databases/$(database)/documents/allowed/$(request.auth.token.email.lower())).data.get('blocked', false) == false
+        && accessDoc().data.expiresAt is timestamp
+        && accessDoc().data.expiresAt > request.time
+        && exists(/databases/$(database)/documents/sessions/$(sessionId))
+        && get(/databases/$(database)/documents/sessions/$(sessionId)).data.active == true
+        && get(/databases/$(database)/documents/sessions/$(sessionId)).data.endsAt > request.time;
+    }
+
+    // VALIDAÇÃO DOS DADOS WEBRTC
+    function validSignal(s) {
+      return (
+        s.type in ['offer', 'answer']
+        && s.data.keys().hasAll(['type', 'sdp'])
+        && s.data.keys().hasOnly(['type', 'sdp'])
+        && s.data.type == s.type
+        && s.data.sdp is string
+        && s.data.sdp.size() <= 65536
+      ) || (
+        s.type == 'ice'
+        && s.data.keys().hasAll(['candidate'])
+        && s.data.keys().hasOnly([
+          'candidate',
+          'sdpMid',
+          'sdpMLineIndex',
+          'usernameFragment'
+        ])
+        && s.data.candidate is string
+        && s.data.candidate.size() <= 4096
+        && (
+          s.data.get('sdpMid', null) == null
+          || (
+            s.data.sdpMid is string
+            && s.data.sdpMid.size() <= 256
+          )
+        )
+        && (
+          s.data.get('sdpMLineIndex', null) == null
+          || (
+            s.data.sdpMLineIndex is int
+            && s.data.sdpMLineIndex >= 0
+            && s.data.sdpMLineIndex <= 256
+          )
+        )
+        && (
+          s.data.get('usernameFragment', null) == null
+          || (
+            s.data.usernameFragment is string
+            && s.data.usernameFragment.size() <= 256
+          )
+        )
+      );
+    }
+
+    // BLOQUEIO DA CONFIGURAÇÃO ADMINISTRATIVA
+    match /config/{document} {
+      allow read, write: if false;
+    }
+
+    // PROTEÇÃO DA LISTA DE JOGADORES
+    match /allowed/{email} {
+      allow read, write: if false;
+    }
+
+    // PROTEÇÃO DAS CONFIGURAÇÕES DA SALA
+    match /rooms/{document} {
+      allow read, write: if false;
+    }
+
+    // PROTEÇÃO DAS SENHAS
+    match /roomSecrets/{document} {
+      allow read, write: if false;
+    }
+
+    // PROTEÇÃO CONTRA MANIPULAÇÃO DE TENTATIVAS
+    match /attempts/{uid} {
+      allow read, write: if false;
+    }
+
+    // CONTROLE DE ACESSO INDIVIDUAL
+    match /access/{uid} {
+      allow get: if signedIn()
+        && (
+          request.auth.uid == uid
+          || owner()
+        );
+
+      allow list, create, update, delete: if false;
+    }
+
+    // SESSÕES PRIVADAS
+    match /sessions/{sessionId} {
+
+      allow get: if activeAccess(sessionId)
+        || owner();
+
+      allow list: if false;
+
+      allow create, update, delete: if false;
+
+      // PARTICIPANTES
+      match /members/{uid} {
+
+        allow get, list: if activeAccess(sessionId)
+          || owner();
+
+        allow create, delete: if false;
+
+        // USUÁRIO SÓ PODE ALTERAR O PRÓPRIO MICROFONE
+        allow update: if signedIn()
+          && request.auth.uid == uid
+          && activeAccess(sessionId)
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['mic'])
+          && request.resource.data.mic is bool;
+      }
+
+      // COMUNICAÇÃO WEBRTC
+      match /signals/{signalId} {
+
+        // SOMENTE O DESTINATÁRIO PODE LER OU APAGAR
+        allow read, delete: if activeAccess(sessionId)
+          && resource.data.to == request.auth.uid;
+
+        // PROTEÇÃO CONTRA FALSIFICAÇÃO DE REMETENTE
+        allow create: if activeAccess(sessionId)
+
+          && request.resource.data.keys().hasAll([
+            'from',
+            'to',
+            'type',
+            'data',
+            'createdAt'
+          ])
+
+          && request.resource.data.keys().hasOnly([
+            'from',
+            'to',
+            'type',
+            'data',
+            'createdAt'
+          ])
+
+          && request.resource.data.from == request.auth.uid
+
+          && request.resource.data.to is string
+
+          && request.resource.data.to.size() <= 128
+
+          && request.resource.data.to != request.auth.uid
+
+          && exists(/databases/$(database)/documents/sessions/$(sessionId)/members/$(request.resource.data.to))
+
+          && request.resource.data.type in [
+            'offer',
+            'answer',
+            'ice'
+          ]
+
+          && request.resource.data.data is map
+
+          && request.resource.data.createdAt == request.time
+
+          && validSignal(request.resource.data);
+
+        allow update: if false;
+      }
+    }
+
+    // AUDITORIA EXCLUSIVA DO PROPRIETÁRIO
+    match /logs/{logId} {
+      allow read: if owner();
+      allow create, update, delete: if false;
+    }
+
+    // BLOQUEIO TOTAL POR PADRÃO
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
