@@ -1,34 +1,896 @@
-<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1e1f22"><title>LineVoz</title>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111318">
+
+<title>LineVoz</title>
+
 <style>
-:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#101216;color:#e9edf3}*{box-sizing:border-box}body{margin:0;min-height:100vh}main{max-width:1120px;margin:auto;padding:32px 24px}header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #292e38;padding-bottom:22px;margin-bottom:32px}.mark{display:grid;place-items:center;width:40px;height:40px;background:#247baf;border-radius:12px;font-weight:900}h1{font-size:23px;margin:0;letter-spacing:-1px}header p{margin:0 0 0 auto;font-size:12px;color:#9ba8b9}.panel{background:#191d25;border:1px solid #2b3340;border-radius:16px;padding:24px;margin:16px 0}#login,#gate{max-width:440px;margin:48px auto 16px}#admin{max-width:600px;margin:16px auto}h2{font-size:20px;margin:0 0 18px}h3{font-size:15px}p,label{font-size:14px}label{display:block;color:#aebdce;margin-top:12px}button,input{font:inherit;border:1px solid transparent;border-radius:8px;padding:12px}button{background:#247baf;color:white;font-weight:600;cursor:pointer;margin:5px 5px 5px 0;font-size:13px}button:disabled{opacity:.5;cursor:wait}button.secondary{background:#252d39;border-color:#364252}button.danger{background:#9d3545}input{background:#10141b;border-color:#343e4d;color:white;width:100%;margin:7px 0}small,.muted{color:#a0adbd}#members{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.member{background:#111720;padding:12px;border-radius:8px}.hidden{display:none!important}video{width:100%;background:#080a0e;border-radius:10px;max-height:65vh}#status{max-width:600px;margin:16px auto;white-space:pre-wrap;color:#f0bc81;font-size:13px;line-height:1.5}#google,#join{width:100%;margin-top:12px}#bootstrap{font-size:12px} @media(max-width:500px){main{padding:20px 14px}header p{display:none}.panel{padding:18px}#login,#gate{margin-top:24px}}
-</style></head><body><main><header><span class="mark">LV</span><h1>LineVoz</h1><p>ESPAÇO PRIVADO DA EQUIPE</p></header>
-<section id="login" class="panel"><h2>Entrar com Google</h2><p>Somente contas autorizadas pelo proprietário podem entrar.</p><button id="google">Entrar com Google</button></section>
-<section id="gate" class="panel hidden"><p id="who"></p><label>Senha da sala</label><input id="password" type="password" autocomplete="current-password"><button id="join">Entrar na sala</button><button class="secondary" id="bootstrap">Ativar administração</button><button class="secondary" id="logout">Sair</button></section>
-<section id="room" class="panel hidden"><h2>Sala</h2><p id="roomInfo" class="muted"></p><div id="members"></div><div class="panel"><h3>Compartilhamento recebido / enviado</h3><video id="remote" autoplay playsinline></video><button id="share">Compartilhar minha tela</button><button class="secondary" id="stopShare">Parar compartilhamento</button><button class="danger" id="leave">Sair da sala</button></div></section>
-<section id="admin" class="panel hidden"><h2>Administração do proprietário</h2><p>Área protegida no servidor.</p><label>Nova senha da sala</label><input id="newPassword" type="password" autocomplete="new-password"><button id="savePassword">Definir senha</button><label>E-mail Google do jogador</label><input id="playerEmail" type="email" placeholder="jogador@gmail.com"><label>Nome de exibição</label><input id="playerName" placeholder="Nick"><button id="authorize">Autorizar jogador</button><p id="adminStatus" class="muted"></p></section>
-<p id="status" role="status"></p></main>
+:root {
+  color-scheme: dark;
+  --bg: #111318;
+  --panel: #1b1f27;
+  --blue: #018fc7;
+  --light: #83c0df;
+  --text: #eef2f7;
+  --muted: #929eaf;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  min-height: 100dvh;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 24px;
+  border-bottom: 1px solid #292e38;
+}
+
+.logo {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: var(--blue);
+  border-radius: 12px;
+  font-weight: 900;
+}
+
+h1 {
+  font-size: 22px;
+  margin: 0;
+}
+
+h2 {
+  font-size: 21px;
+  margin-top: 0;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 24px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid #2c3441;
+  border-radius: 16px;
+  padding: 24px;
+  margin: 20px auto;
+}
+
+#login, #gate {
+  max-width: 430px;
+  margin-top: 8vh;
+}
+
+#admin {
+  max-width: 650px;
+}
+
+label {
+  display: block;
+  margin: 15px 0 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #343d4b;
+  border-radius: 9px;
+  background: #11151d;
+  color: white;
+  outline: none;
+  font-size: 15px;
+}
+
+input:focus {
+  border-color: var(--blue);
+}
+
+button {
+  border: 0;
+  background: var(--blue);
+  color: white;
+  padding: 13px 18px;
+  border-radius: 9px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 8px 4px 4px 0;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.secondary {
+  background: #303846;
+}
+
+.danger {
+  background: #9d3545;
+}
+
+.full {
+  width: 100%;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#status {
+  max-width: 650px;
+  margin: 15px auto;
+  color: #efbd83;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+#members {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.member {
+  background: #111720;
+  padding: 16px;
+  border-radius: 10px;
+}
+
+video {
+  width: 100%;
+  background: black;
+  border-radius: 10px;
+  max-height: 65vh;
+}
+
+@media(max-width: 600px) {
+  main {
+    padding: 14px;
+  }
+
+  .panel {
+    padding: 18px;
+  }
+
+  header {
+    padding: 15px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">LV</div>
+  <h1>LineVoz</h1>
+</header>
+
+<main>
+
+<section id="login" class="panel">
+  <h2>Bem-vindo</h2>
+  <p class="muted">Espaço privado da equipe.</p>
+
+  <button id="google" class="full">
+    Continuar com Google
+  </button>
+</section>
+
+<section id="gate" class="panel hidden">
+  <h2>Entrar na sala</h2>
+
+  <p id="who" class="muted"></p>
+
+  <label for="password">Senha da sala</label>
+
+  <input
+    id="password"
+    type="password"
+    autocomplete="current-password"
+    maxlength="128"
+    placeholder="Digite a senha"
+  >
+
+  <button id="join" class="full">
+    Conectar
+  </button>
+
+  <button id="bootstrap" class="secondary hidden">
+    Ativar administração
+  </button>
+
+  <button id="logout" class="secondary">
+    Sair da conta
+  </button>
+</section>
+
+<section id="room" class="panel hidden">
+
+  <h2>Sala da equipe</h2>
+
+  <p id="roomInfo" class="muted"></p>
+
+  <div id="members"></div>
+
+  <div class="panel">
+    <video id="remote" autoplay playsinline></video>
+
+    <button id="share">
+      Compartilhar tela
+    </button>
+
+    <button id="stopShare" class="secondary">
+      Parar transmissão
+    </button>
+
+    <button id="leave" class="danger">
+      Desconectar
+    </button>
+  </div>
+
+</section>
+
+<section id="admin" class="panel hidden">
+
+  <h2>Administração</h2>
+
+  <label for="newPassword">
+    Definir senha privada
+  </label>
+
+  <input
+    id="newPassword"
+    type="password"
+    autocomplete="new-password"
+    maxlength="128"
+  >
+
+  <button id="savePassword">
+    Salvar senha
+  </button>
+
+  <label for="playerEmail">
+    Conta Google do jogador
+  </label>
+
+  <input
+    id="playerEmail"
+    type="email"
+    placeholder="E-mail"
+  >
+
+  <label for="playerName">
+    Nome do jogador
+  </label>
+
+  <input
+    id="playerName"
+    maxlength="80"
+    placeholder="Nick"
+  >
+
+  <button id="authorize">
+    Autorizar jogador
+  </button>
+
+</section>
+
+<p id="status" role="status"></p>
+
+</main>
+
 <script type="module">
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,setPersistence,browserLocalPersistence,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
-import {getFirestore,collection,doc,onSnapshot,addDoc,deleteDoc,serverTimestamp,query,where} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-// Complete com as credenciais da aplicação Web cadastrada no Firebase Console.
-const firebaseConfig={apiKey:'AIzaSyCV3olhXaX7PwxIBcsQ0uEZ-6QlNb1oF4A',authDomain:'itzin-dc8f1.firebaseapp.com',projectId:'itzin-dc8f1',storageBucket:'itzin-dc8f1.firebasestorage.app',messagingSenderId:'403729690672',appId:'PREENCHER_WEB_APP_ID'};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),fn=getFunctions(app,'southamerica-east1');
-const call=n=>httpsCallable(fn,n,{timeout:20000});const $=id=>document.getElementById(id);let sid=null,unsub=null,pcs=new Map(),localStream=null,signalUnsub=null;
-function status(t){$('status').textContent=t}function failure(e){console.error(e);return ['functions/internal','functions/unavailable','functions/not-found','functions/deadline-exceeded'].includes(e.code)||e.message==='internal'?'Não foi possível conectar ao servidor da sala. Confira se as Cloud Functions foram publicadas em southamerica-east1 e consulte os registros no Firebase.':e.message}function show(id,on){$(id).classList.toggle('hidden',!on)}
-$('google').onclick=async()=>{const b=$('google');b.disabled=true;status('Conectando ao Google…');try{await setPersistence(auth,browserLocalPersistence);await signInWithPopup(auth,new GoogleAuthProvider());status('Login concluído.')}catch(e){status(({ 'auth/popup-closed-by-user':'A janela de login foi fechada antes de concluir. Tente novamente e confira se o Google mostra outro erro.', 'auth/popup-blocked':'Permita pop-ups deste site no navegador.', 'auth/unauthorized-domain':'Autorize o domínio deste site no Firebase Authentication.'})[e.code]||e.message)}finally{b.disabled=false}};
-onAuthStateChanged(auth,u=>{show('login',!u);show('gate',!!u&&!sid);if(u){$('who').textContent=`Conectado: ${u.email}`;call('ownerStatus')().then(r=>{if(auth.currentUser?.uid===u.uid){show('admin',r.data.isOwner);show('bootstrap',!r.data.isOwner && u.email?.toLowerCase()==='junhodorval@gmail.com')}}).catch(e=>status(failure(e)))}else{show('room',false);show('admin',false)}});
-$('logout').onclick=()=>signOut(auth);$('bootstrap').onclick=async()=>{$('bootstrap').disabled=true;status('Verificando administração…');try{await call('bootstrapOwner')();show('admin',true);show('bootstrap',false);status('Proprietário registrado. Defina a senha no painel.')}catch(e){status(failure(e))}finally{$('bootstrap').disabled=false}};
-$('join').onclick=async()=>{if($('password').value.length<8){status('Informe a senha da sala (mínimo de 8 caracteres).');return} $('join').disabled=true;status('Conectando à sala…');try{const r=(await call('joinRoom')({password:$('password').value})).data;sid=r.sid;show('gate',false);show('room',true);$('roomInfo').textContent=`Sala ativa · limite ${r.maxParticipants} pessoas`;listenMembers();status('Entrada autorizada.')}catch(e){status(failure(e))}finally{$('join').disabled=false}};
-function listenMembers(){if(unsub)unsub();unsub=onSnapshot(collection(db,'sessions',sid,'members'),snap=>{$('members').replaceChildren();snap.forEach(d=>{const el=document.createElement('div');el.className='member';el.textContent=d.data().nome||d.id;$('members').append(el)})})}
-$('leave').onclick=async()=>{try{await call('leaveRoom')();cleanup();sid=null;show('room',false);show('gate',true)}catch(e){status(failure(e))}};
-async function startPeer(uid,initiator){const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pcs.set(uid,pc);if(localStream)localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));pc.ontrack=e=>{$('remote').srcObject=e.streams[0]};pc.onicecandidate=async e=>{if(e.candidate)await addDoc(collection(db,'sessions',sid,'signals'),{from:auth.currentUser.uid,to:uid,type:'ice',data:e.candidate.toJSON(),createdAt:serverTimestamp()})};if(initiator){const offer=await pc.createOffer();await pc.setLocalDescription(offer);await addDoc(collection(db,'sessions',sid,'signals'),{from:auth.currentUser.uid,to:uid,type:'offer',data:{type:offer.type,sdp:offer.sdp},createdAt:serverTimestamp()})}return pc}
-function listenSignals(){if(signalUnsub)signalUnsub();const q=query(collection(db,'sessions',sid,'signals'),where('to','==',auth.currentUser.uid));signalUnsub=onSnapshot(q,async snap=>{for(const ch of snap.docChanges()){if(ch.type!=='added')continue;const s=ch.doc.data();try{let pc=pcs.get(s.from)||await startPeer(s.from,false);if(s.type==='offer'){await pc.setRemoteDescription(s.data);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);await addDoc(collection(db,'sessions',sid,'signals'),{from:auth.currentUser.uid,to:s.from,type:'answer',data:{type:ans.type,sdp:ans.sdp},createdAt:serverTimestamp()})}else if(s.type==='answer')await pc.setRemoteDescription(s.data);else if(s.type==='ice')await pc.addIceCandidate(s.data);await deleteDoc(ch.doc.ref)}catch(e){status('Sinalização: '+e.message)}}})}
-$('share').onclick=async()=>{try{await call('requestShare')();localStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});$('remote').srcObject=localStream;listenSignals();status('Captura de tela iniciada. A conexão P2P depende de TURN nas redes restritivas.')}catch(e){status(failure(e))}};
-$('stopShare').onclick=async()=>{localStream?.getTracks().forEach(t=>t.stop());localStream=null;await call('stopShare')();$('remote').srcObject=null};
-function cleanup(){unsub?.();signalUnsub?.();pcs.forEach(p=>p.close());pcs.clear();localStream?.getTracks().forEach(t=>t.stop());localStream=null}
-$('savePassword').onclick=async()=>{try{await call('setRoomPassword')({password:$('newPassword').value});$('newPassword').value='';status('Senha definida. Sessões anteriores revogadas.')}catch(e){status(failure(e))}};
-$('authorize').onclick=async()=>{try{await call('authorizePlayer')({email:$('playerEmail').value,nome:$('playerName').value});status('Jogador autorizado.')}catch(e){status(failure(e))}};
-</script></body></html>
+
+import {
+  initializeApp
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  setPersistence,
+  browserLocalPersistence,
+  onAuthStateChanged,
+  signOut
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+import {
+  getFunctions,
+  httpsCallable
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
+
+import {
+  getFirestore,
+  collection,
+  doc,
+  onSnapshot,
+  addDoc,
+  deleteDoc,
+  serverTimestamp,
+  query,
+  where
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyCV3olhXaX7PwxIBcsQ0uEZ-6QlNb1oF4A',
+  authDomain: 'itzin-dc8f1.firebaseapp.com',
+  projectId: 'itzin-dc8f1',
+  storageBucket: 'itzin-dc8f1.firebasestorage.app',
+  messagingSenderId: '403729690672',
+  appId: 'PREENCHER_WEB_APP_ID'
+};
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const fn = getFunctions(app, 'us-central1');
+
+const call = name => httpsCallable(
+  fn,
+  name,
+  { timeout: 20000 }
+);
+
+const $ = id => document.getElementById(id);
+
+let sid = null;
+let unsub = null;
+let signalUnsub = null;
+let accessUnsub = null;
+let localStream = null;
+let sessionTimer = null;
+
+const pcs = new Map();
+const pendingIce = new Map();
+
+function status(text) {
+  $('status').textContent = text;
+}
+
+function show(id, visible) {
+  $(id).classList.toggle('hidden', !visible);
+}
+
+function failure(e) {
+  console.error(e);
+
+  const errors = {
+    'functions/internal':
+      'Servidor indisponível ou erro interno. Verifique as Cloud Functions em us-central1.',
+
+    'functions/not-found':
+      'A função solicitada não foi publicada.',
+
+    'functions/unavailable':
+      'Servidor temporariamente indisponível.',
+
+    'functions/deadline-exceeded':
+      'O servidor demorou para responder.',
+
+    'auth/unauthorized-domain':
+      'Autorize este domínio no Firebase.',
+
+    'auth/popup-closed-by-user':
+      'A janela de login foi fechada.',
+
+    'auth/popup-blocked':
+      'Permita a abertura de janelas no navegador.'
+  };
+
+  return errors[e.code] || e.message || 'Erro inesperado.';
+}
+
+async function execute(id, action) {
+  const button = $(id);
+
+  if (button.disabled) return;
+
+  button.disabled = true;
+
+  try {
+    await action();
+  } catch (e) {
+    status(failure(e));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$('google').onclick = () => execute(
+  'google',
+  async () => {
+    status('Conectando...');
+
+    await setPersistence(
+      auth,
+      browserLocalPersistence
+    );
+
+    await signInWithPopup(
+      auth,
+      new GoogleAuthProvider()
+    );
+
+    status('');
+  }
+);
+
+onAuthStateChanged(auth, async user => {
+  show('login', !user);
+  show('gate', !!user && !sid);
+
+  show('admin', false);
+  show('bootstrap', false);
+
+  if (!user) {
+    cleanup();
+    sid = null;
+    show('room', false);
+    return;
+  }
+
+  $('who').textContent = user.email;
+
+  try {
+    const result = await call('ownerStatus')();
+
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    show('admin', result.data.isOwner);
+
+    show(
+      'bootstrap',
+      !result.data.isOwner &&
+      user.email?.toLowerCase() === 'junhodorval@gmail.com'
+    );
+  } catch (e) {
+    status(failure(e));
+  }
+});
+
+$('bootstrap').onclick = () => execute(
+  'bootstrap',
+  async () => {
+    await call('bootstrapOwner')();
+
+    show('admin', true);
+    show('bootstrap', false);
+
+    status('Defina a senha privada da sala.');
+  }
+);
+
+$('logout').onclick = () => execute(
+  'logout',
+  async () => {
+    if (sid) {
+      await call('leaveRoom')();
+    }
+
+    cleanup();
+    sid = null;
+
+    await signOut(auth);
+
+    status('');
+  }
+);
+
+$('join').onclick = () => execute(
+  'join',
+  async () => {
+    const password = $('password').value;
+
+    if (password.length < 8) {
+      status('A senha precisa ter pelo menos 8 caracteres.');
+      return;
+    }
+
+    status('Conectando à sala...');
+
+    const result = (
+      await call('joinRoom')({ password })
+    ).data;
+
+    sid = result.sid;
+
+    $('password').value = '';
+
+    show('gate', false);
+    show('room', true);
+
+    $('roomInfo').textContent =
+      `Sala privada · ${result.maxParticipants} participantes`;
+
+    $('share').disabled = !result.canShare;
+
+    listenMembers();
+    listenSignals();
+    listenAccess();
+
+    sessionTimer = setTimeout(
+      disconnectLocal,
+      Math.max(0, result.endsAtMs - Date.now())
+    );
+
+    status('Conectado.');
+  }
+);
+
+function listenMembers() {
+  unsub?.();
+
+  unsub = onSnapshot(
+    collection(db, 'sessions', sid, 'members'),
+    snap => {
+      $('members').replaceChildren();
+
+      snap.forEach(d => {
+        const el = document.createElement('div');
+
+        el.className = 'member';
+
+        el.textContent =
+          d.data().nome || d.id;
+
+        $('members').append(el);
+      });
+
+      const active = new Set(
+        snap.docs.map(d => d.id)
+      );
+
+      for (const [uid, pc] of pcs) {
+        if (!active.has(uid)) {
+          pc.close();
+          pcs.delete(uid);
+        }
+      }
+    },
+    e => status(failure(e))
+  );
+}
+
+function listenAccess() {
+  accessUnsub?.();
+
+  accessUnsub = onSnapshot(
+    doc(db, 'access', auth.currentUser.uid),
+    snap => {
+      if (
+        !snap.exists() ||
+        snap.data().sid !== sid ||
+        snap.data().expiresAt.toMillis() <= Date.now()
+      ) {
+        disconnectLocal();
+      }
+    },
+    () => disconnectLocal()
+  );
+}
+
+async function sendSignal(uid, type, data) {
+  if (!sid || !auth.currentUser) return;
+
+  await addDoc(
+    collection(db, 'sessions', sid, 'signals'),
+    {
+      from: auth.currentUser.uid,
+      to: uid,
+      type,
+      data,
+      createdAt: serverTimestamp()
+    }
+  );
+}
+
+async function startPeer(uid, initiator) {
+  let pc = pcs.get(uid);
+
+  if (!pc) {
+    pc = new RTCPeerConnection({
+      iceServers: [
+        {
+          urls: 'stun:stun.l.google.com:19302'
+        }
+      ]
+    });
+
+    pcs.set(uid, pc);
+
+    pc.ontrack = e => {
+      $('remote').srcObject =
+        e.streams[0] || new MediaStream([e.track]);
+    };
+
+    pc.onicecandidate = e => {
+      if (e.candidate) {
+        sendSignal(
+          uid,
+          'ice',
+          e.candidate.toJSON()
+        ).catch(err => status(failure(err)));
+      }
+    };
+  }
+
+  if (localStream) {
+    for (const track of localStream.getTracks()) {
+      if (!pc.getSenders().some(s => s.track === track)) {
+        pc.addTrack(track, localStream);
+      }
+    }
+  }
+
+  if (initiator) {
+    const offer = await pc.createOffer();
+
+    await pc.setLocalDescription(offer);
+
+    await sendSignal(uid, 'offer', {
+      type: offer.type,
+      sdp: offer.sdp
+    });
+  }
+
+  return pc;
+}
+
+async function flushIce(uid, pc) {
+  const list = pendingIce.get(uid) || [];
+
+  for (const candidate of list) {
+    await pc.addIceCandidate(candidate);
+  }
+
+  pendingIce.delete(uid);
+}
+
+function listenSignals() {
+  signalUnsub?.();
+
+  const q = query(
+    collection(db, 'sessions', sid, 'signals'),
+    where('to', '==', auth.currentUser.uid)
+  );
+
+  let queue = Promise.resolve();
+
+  signalUnsub = onSnapshot(q, snap => {
+    for (const change of snap.docChanges()) {
+      if (change.type !== 'added') continue;
+
+      queue = queue.then(async () => {
+        if (!sid) return;
+
+        const s = change.doc.data();
+
+        const pc = await startPeer(s.from, false);
+
+        if (s.type === 'offer') {
+          await pc.setRemoteDescription(s.data);
+
+          await flushIce(s.from, pc);
+
+          const answer = await pc.createAnswer();
+
+          await pc.setLocalDescription(answer);
+
+          await sendSignal(s.from, 'answer', {
+            type: answer.type,
+            sdp: answer.sdp
+          });
+        }
+
+        if (s.type === 'answer') {
+          await pc.setRemoteDescription(s.data);
+
+          await flushIce(s.from, pc);
+        }
+
+        if (s.type === 'ice') {
+          if (pc.remoteDescription) {
+            await pc.addIceCandidate(s.data);
+          } else {
+            const list = pendingIce.get(s.from) || [];
+
+            list.push(s.data);
+
+            pendingIce.set(s.from, list);
+          }
+        }
+
+        await deleteDoc(change.doc.ref);
+      }).catch(e => status(failure(e)));
+    }
+  }, e => status(failure(e)));
+}
+
+$('share').onclick = () => execute(
+  'share',
+  async () => {
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      status('Este navegador não suporta captura de tela.');
+      return;
+    }
+
+    if (localStream) return;
+
+    const stream =
+      await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: true
+      });
+
+    try {
+      await call('requestShare')();
+    } catch (e) {
+      stream.getTracks().forEach(t => t.stop());
+      throw e;
+    }
+
+    localStream = stream;
+
+    $('remote').muted = true;
+    $('remote').srcObject = stream;
+
+    stream.getVideoTracks()[0].onended = () => {
+      stopShare().catch(e => status(failure(e)));
+    };
+
+    const { getDocs } = await import(
+      'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'
+    );
+
+    const members = await getDocs(
+      collection(db, 'sessions', sid, 'members')
+    );
+
+    for (const member of members.docs) {
+      if (member.id !== auth.currentUser.uid) {
+        await startPeer(member.id, true);
+      }
+    }
+
+    status('Compartilhamento iniciado.');
+  }
+);
+
+async function stopShare() {
+  const tracks = localStream?.getTracks() || [];
+
+  for (const pc of pcs.values()) {
+    for (const sender of pc.getSenders()) {
+      if (tracks.includes(sender.track)) {
+        await sender.replaceTrack(null);
+      }
+    }
+  }
+
+  tracks.forEach(t => t.stop());
+
+  localStream = null;
+
+  $('remote').srcObject = null;
+  $('remote').muted = false;
+
+  await call('stopShare')();
+
+  status('Transmissão encerrada.');
+}
+
+$('stopShare').onclick = () => execute(
+  'stopShare',
+  stopShare
+);
+
+$('leave').onclick = () => execute(
+  'leave',
+  async () => {
+    try {
+      await call('leaveRoom')();
+    } finally {
+      disconnectLocal();
+    }
+  }
+);
+
+function cleanup() {
+  unsub?.();
+  signalUnsub?.();
+  accessUnsub?.();
+
+  unsub = null;
+  signalUnsub = null;
+  accessUnsub = null;
+
+  clearTimeout(sessionTimer);
+
+  pcs.forEach(pc => pc.close());
+
+  pcs.clear();
+  pendingIce.clear();
+
+  localStream?.getTracks().forEach(
+    track => track.stop()
+  );
+
+  localStream = null;
+
+  $('remote').srcObject = null;
+  $('remote').muted = false;
+}
+
+function disconnectLocal() {
+  cleanup();
+
+  sid = null;
+
+  show('room', false);
+  show('gate', !!auth.currentUser);
+
+  status('Desconectado da sala.');
+}
+
+$('savePassword').onclick = () => execute(
+  'savePassword',
+  async () => {
+    await call('setRoomPassword')({
+      password: $('newPassword').value
+    });
+
+    $('newPassword').value = '';
+
+    status('Senha atualizada.');
+  }
+);
+
+$('authorize').onclick = () => execute(
+  'authorize',
+  async () => {
+    await call('authorizePlayer')({
+      email: $('playerEmail').value,
+      nome: $('playerName').value
+    });
+
+    $('playerEmail').value = '';
+    $('playerName').value = '';
+
+    status('Jogador autorizado.');
+  }
+);
+
+</script>
+
+</body>
+</html>
