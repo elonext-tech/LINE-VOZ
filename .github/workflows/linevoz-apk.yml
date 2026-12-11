@@ -1,28 +1,48 @@
 name: LineVoz - Gerar APK
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - 'linevoz-android/**'
+      - 'app/**'
       - '.github/workflows/linevoz-apk.yml'
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  android-apk:
-    name: Android Debug APK
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
-    defaults:
-      run:
-        working-directory: linevoz-android
-
     steps:
-      - name: Baixar código
+      - name: Baixar projeto
         uses: actions/checkout@v4
+
+      - name: Localizar projeto Android
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ROOT=""
+
+          while IFS= read -r FILE; do
+            DIR="$(dirname "$FILE")"
+
+            if [[ -f "$DIR/app/build.gradle.kts" || -f "$DIR/app/build.gradle" ]]; then
+              ROOT="$DIR"
+              break
+            fi
+          done < <(find . -type f \( -name settings.gradle.kts -o -name settings.gradle \))
+
+          if [[ -z "$ROOT" ]]; then
+            echo "::error::Projeto Android ausente. Envie a pasta linevoz-android completa."
+            exit 1
+          fi
+
+          echo "ANDROID_ROOT=$(realpath "$ROOT")" >> "$GITHUB_ENV"
+          echo "Projeto localizado: $ROOT"
 
       - name: Instalar Java 17
         uses: actions/setup-java@v4
@@ -30,46 +50,80 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Configurar Gradle 8.7
+      - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Validar Firebase
+        shell: bash
         run: |
-          python3 - <<'PYVALIDATE'
+          cd "$ANDROID_ROOT"
+
+          python3 - <<'PY'
           import json
-          with open('app/google-services.json', encoding='utf-8') as f:
-              config = json.load(f)
-          assert config['project_info']['project_id'] == 'itzin-dc8f1'
+          from pathlib import Path
+
+          path = Path("app/google-services.json")
+
+          if not path.is_file():
+              raise SystemExit("google-services.json ausente")
+
+          config = json.loads(path.read_text())
+
+          assert config["project_info"]["project_id"] == "itzin-dc8f1"
+
           clients = [
-              v for v in config['client']
-              if v['client_info']['android_client_info']['package_name']
-              == 'com.linevoz.com'
+              c for c in config["client"]
+              if c["client_info"]["android_client_info"]["package_name"]
+              == "com.linevoz.com"
           ]
-          assert clients
+
+          assert clients, "Pacote Android incorreto"
+
           assert any(
-              x.get('client_type') == 3
-              for x in clients[0].get('oauth_client', [])
-          )
-          print('Firebase e OAuth encontrados')
-          PYVALIDATE
+              c.get("client_type") == 3
+              for c in clients[0].get("oauth_client", [])
+          ), "OAuth Web ausente"
+
+          print("Firebase validado")
+          PY
 
       - name: Compilar APK
-        run: gradle --no-daemon :app:assembleDebug --stacktrace
+        shell: bash
+        run: |
+          cd "$ANDROID_ROOT"
+          gradle --no-daemon :app:assembleDebug --stacktrace
 
-      - name: Verificar assinatura
+      - name: Verificar APK
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/apk-output"
+
+          APK="$(find "$ANDROID_ROOT/app/build/outputs/apk/debug" \
+            -type f -name '*.apk' -print -quit)"
+
+          test -n "$APK"
+          test -s "$APK"
+
+          cp "$APK" "$GITHUB_WORKSPACE/apk-output/LineVoz.apk"
+
+          sha256sum "$GITHUB_WORKSPACE/apk-output/LineVoz.apk"
+
+      - name: Verificar certificado
         run: |
           keytool -list -v \
-          -keystore "$HOME/.android/debug.keystore" \
-          -alias androiddebugkey \
-          -storepass android \
-          -keypass android
+            -keystore "$HOME/.android/debug.keystore" \
+            -alias androiddebugkey \
+            -storepass android
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: LineVoz-APK-Debug
-          path: linevoz-android/app/build/outputs/apk/debug/*.apk
+          name: LineVoz-APK
+          path: apk-output/LineVoz.apk
           if-no-files-found: error
           retention-days: 30
