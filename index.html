@@ -1,22 +1,22 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111318">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101318">
 <title>LineVoz</title>
 
 <style>
 :root {
   color-scheme: dark;
-  --bg: #111318;
-  --panel: #1b1f27;
+  --bg: #101318;
+  --panel: #191e26;
   --blue: #018fc7;
   --light: #83c0df;
-  --text: #eef2f7;
+  --text: #eef3f8;
   --muted: #929eaf;
+  --border: #2b3441;
 }
 
 * {
@@ -25,77 +25,82 @@ content="width=device-width, initial-scale=1">
 
 body {
   margin: 0;
+  min-height: 100dvh;
   background: var(--bg);
   color: var(--text);
   font-family: system-ui, sans-serif;
-  min-height: 100dvh;
 }
 
 header {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 20px 24px;
-  border-bottom: 1px solid #292e38;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .logo {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
   background: var(--blue);
-  border-radius: 12px;
-  font-weight: 900;
+  border-radius: 10px;
 }
 
 h1 {
-  font-size: 22px;
+  font-size: 21px;
   margin: 0;
 }
 
 h2 {
   font-size: 21px;
-  margin-top: 0;
+  margin: 0 0 18px;
 }
 
 main {
-  max-width: 1100px;
+  max-width: 1150px;
   margin: auto;
   padding: 24px;
 }
 
 .panel {
   background: var(--panel);
-  border: 1px solid #2c3441;
-  border-radius: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
   padding: 24px;
   margin: 20px auto;
 }
 
 #login, #gate {
-  max-width: 430px;
-  margin-top: 8vh;
+  max-width: 410px;
+  margin-top: 9vh;
 }
 
 #admin {
-  max-width: 650px;
+  max-width: 600px;
 }
 
 label {
   display: block;
-  margin: 15px 0 7px;
   color: var(--muted);
   font-size: 13px;
+  margin: 16px 0 8px;
 }
 
 input {
   width: 100%;
   padding: 14px;
-  border: 1px solid #343d4b;
-  border-radius: 9px;
-  background: #11151d;
-  color: white;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 8px;
   outline: none;
   font-size: 15px;
 }
@@ -105,19 +110,28 @@ input:focus {
 }
 
 button {
-  border: 0;
+  border: none;
   background: var(--blue);
   color: white;
-  padding: 13px 18px;
-  border-radius: 9px;
+  padding: 13px 17px;
+  border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   margin: 8px 4px 4px 0;
+  transition: background .2s, transform .2s;
+}
+
+button:hover {
+  filter: brightness(1.12);
+}
+
+button:active {
+  transform: scale(.98);
 }
 
 button:disabled {
-  opacity: .5;
-  cursor: wait;
+  opacity: .45;
+  cursor: not-allowed;
 }
 
 .secondary {
@@ -125,7 +139,7 @@ button:disabled {
 }
 
 .danger {
-  background: #9d3545;
+  background: #a83c4d;
 }
 
 .full {
@@ -141,36 +155,77 @@ button:disabled {
   font-size: 13px;
 }
 
+#connection {
+  font-size: 12px;
+  color: var(--muted);
+}
+
 #status {
   max-width: 650px;
-  margin: 15px auto;
-  color: #efbd83;
+  margin: 16px auto;
   font-size: 13px;
+  color: #efbd83;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 #members {
   display: grid;
-  grid-template-columns:
-    repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit,minmax(130px,1fr));
+  gap: 12px;
+  margin: 20px 0;
 }
 
 .member {
   background: #111720;
-  padding: 16px;
+  border: 1px solid var(--border);
+  padding: 18px 10px;
   border-radius: 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: #26394b;
+  color: var(--light);
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.video-area {
+  background: #080b10;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 12px;
 }
 
 video {
   width: 100%;
-  background: black;
-  border-radius: 10px;
-  max-height: 65vh;
+  display: block;
+  min-height: 180px;
+  max-height: 70vh;
+  object-fit: contain;
 }
 
-@media(max-width: 600px) {
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+@media(max-width:600px) {
   main {
+    padding: 14px;
+  }
+
+  header {
     padding: 14px;
   }
 
@@ -178,8 +233,12 @@ video {
     padding: 18px;
   }
 
-  header {
-    padding: 15px;
+  #members {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .controls button {
+    flex: 1 1 42%;
   }
 }
 </style>
@@ -188,15 +247,25 @@ video {
 <body>
 
 <header>
-  <div class="logo">LV</div>
-  <h1>LineVoz</h1>
+  <div class="brand">
+    <div class="logo">
+      <svg width="24" height="24" viewBox="0 0 24 24"
+      fill="none" stroke="white" stroke-width="2"
+      stroke-linecap="round">
+        <path d="M3 10v4M7 6v12M12 3v18M17 6v12M21 10v4"/>
+      </svg>
+    </div>
+    <h1>LineVoz</h1>
+  </div>
+
+  <span id="connection">Desconectado</span>
 </header>
 
 <main>
 
 <section id="login" class="panel">
-  <h2>Bem-vindo</h2>
-  <p class="muted">Espaço privado da equipe.</p>
+  <h2>Entrar</h2>
+  <p class="muted">Canal privado da equipe.</p>
 
   <button id="google" class="full">
     Continuar com Google
@@ -204,7 +273,7 @@ video {
 </section>
 
 <section id="gate" class="panel hidden">
-  <h2>Entrar na sala</h2>
+  <h2>Sala privada</h2>
 
   <p id="who" class="muted"></p>
 
@@ -226,21 +295,32 @@ video {
     Ativar administração
   </button>
 
+  <button id="openAdmin" class="secondary hidden">
+    Administração
+  </button>
+
+  <button id="retry" class="secondary">
+    Reconectar servidor
+  </button>
+
   <button id="logout" class="secondary">
-    Sair da conta
+    Sair
   </button>
 </section>
 
 <section id="room" class="panel hidden">
 
-  <h2>Sala da equipe</h2>
+  <h2>Canal da equipe</h2>
 
   <p id="roomInfo" class="muted"></p>
 
   <div id="members"></div>
 
-  <div class="panel">
+  <div class="video-area">
     <video id="remote" autoplay playsinline></video>
+  </div>
+
+  <div class="controls">
 
     <button id="share">
       Compartilhar tela
@@ -250,11 +330,15 @@ video {
       Parar transmissão
     </button>
 
+    <button id="fullscreen" class="secondary">
+      Tela cheia
+    </button>
+
     <button id="leave" class="danger">
       Desconectar
     </button>
-  </div>
 
+  </div>
 </section>
 
 <section id="admin" class="panel hidden">
@@ -262,7 +346,7 @@ video {
   <h2>Administração</h2>
 
   <label for="newPassword">
-    Definir senha privada
+    Nova senha da sala
   </label>
 
   <input
@@ -270,6 +354,7 @@ video {
     type="password"
     autocomplete="new-password"
     maxlength="128"
+    placeholder="Mínimo de 8 caracteres"
   >
 
   <button id="savePassword">
@@ -283,6 +368,7 @@ video {
   <input
     id="playerEmail"
     type="email"
+    maxlength="254"
     placeholder="E-mail"
   >
 
@@ -300,9 +386,23 @@ video {
     Autorizar jogador
   </button>
 
+  <hr style="border:0;border-top:1px solid #2b3441;margin:24px 0">
+
+  <button id="closeRoom" class="danger">
+    Encerrar e bloquear sala
+  </button>
+
+  <button id="unlockRoom" class="secondary">
+    Desbloquear sala
+  </button>
+
+  <button id="closeAdmin" class="secondary">
+    Fechar painel
+  </button>
+
 </section>
 
-<p id="status" role="status"></p>
+<p id="status" role="status" aria-live="polite"></p>
 
 </main>
 
@@ -334,47 +434,59 @@ import {
   onSnapshot,
   addDoc,
   deleteDoc,
+  getDocs,
   serverTimestamp,
   query,
   where
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
+// FIREBASE WEB REAL
+
 const firebaseConfig = {
-  apiKey: 'AIzaSyCV3olhXaX7PwxIBcsQ0uEZ-6QlNb1oF4A',
-  authDomain: 'itzin-dc8f1.firebaseapp.com',
-  projectId: 'itzin-dc8f1',
-  storageBucket: 'itzin-dc8f1.firebasestorage.app',
-  messagingSenderId: '403729690672',
-  appId: 'PREENCHER_WEB_APP_ID'
+  apiKey: "AIzaSyC5BKnjDxl1XNr0MgipbR3OGUhIvJ70Eek",
+  authDomain: "itzin-dc8f1.firebaseapp.com",
+  projectId: "itzin-dc8f1",
+  storageBucket: "itzin-dc8f1.firebasestorage.app",
+  messagingSenderId: "403729690672",
+  appId: "1:403729690672:web:c02b19716a32056ac5bdf5",
+  measurementId: "G-8JME0SPTP4"
 };
 
-const app = initializeApp(firebaseConfig);
+// INICIALIZAÇÃO
 
+const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
 const fn = getFunctions(app, 'us-central1');
 
 const call = name => httpsCallable(
   fn,
   name,
-  { timeout: 20000 }
+  { timeout: 30000 }
 );
 
 const $ = id => document.getElementById(id);
 
 let sid = null;
-let unsub = null;
-let signalUnsub = null;
-let accessUnsub = null;
+let isOwner = false;
+let canShare = false;
 let localStream = null;
+let membersUnsub = null;
+let signalsUnsub = null;
+let accessUnsub = null;
 let sessionTimer = null;
+let generation = 0;
+let stopping = false;
 
 const pcs = new Map();
 const pendingIce = new Map();
 
-function status(text) {
-  $('status').textContent = text;
+function status(message) {
+  $('status').textContent = message || '';
+}
+
+function connection(message) {
+  $('connection').textContent = message;
 }
 
 function show(id, visible) {
@@ -386,28 +498,40 @@ function failure(e) {
 
   const errors = {
     'functions/internal':
-      'Servidor indisponível ou erro interno. Verifique as Cloud Functions em us-central1.',
+      'Falha no servidor. Verifique as funções publicadas em us-central1 e os registros do Firebase.',
 
     'functions/not-found':
-      'A função solicitada não foi publicada.',
+      'Função não encontrada no servidor.',
 
     'functions/unavailable':
       'Servidor temporariamente indisponível.',
 
     'functions/deadline-exceeded':
-      'O servidor demorou para responder.',
+      'O servidor demorou para responder. Tente novamente.',
 
     'auth/unauthorized-domain':
-      'Autorize este domínio no Firebase.',
+      'O domínio precisa ser autorizado no Firebase.',
 
     'auth/popup-closed-by-user':
-      'A janela de login foi fechada.',
+      'A janela do Google foi fechada.',
 
     'auth/popup-blocked':
-      'Permita a abertura de janelas no navegador.'
+      'Permita janelas de login no navegador.',
+
+    'auth/network-request-failed':
+      'Verifique sua conexão com a internet.',
+
+    'permission-denied':
+      'Acesso não autorizado.',
+
+    'NotAllowedError':
+      'Permissão de captura recusada.'
   };
 
-  return errors[e.code] || e.message || 'Erro inesperado.';
+  return errors[e.code]
+    || errors[e.name]
+    || e.message
+    || 'Não foi possível concluir a operação.';
 }
 
 async function execute(id, action) {
@@ -426,85 +550,115 @@ async function execute(id, action) {
   }
 }
 
+// GOOGLE LOGIN
+
 $('google').onclick = () => execute(
   'google',
   async () => {
-    status('Conectando...');
+    status('Conectando ao Google...');
 
     await setPersistence(
       auth,
       browserLocalPersistence
     );
 
-    await signInWithPopup(
-      auth,
-      new GoogleAuthProvider()
-    );
+    const provider = new GoogleAuthProvider();
 
-    status('');
+    await signInWithPopup(auth, provider);
   }
 );
 
-onAuthStateChanged(auth, async user => {
-  show('login', !user);
-  show('gate', !!user && !sid);
+// VERIFICAÇÃO DO PROPRIETÁRIO
 
-  show('admin', false);
+async function checkOwner(user) {
+  if (!user) return;
+
+  isOwner = false;
+
   show('bootstrap', false);
+  show('openAdmin', false);
+  show('admin', false);
 
-  if (!user) {
-    cleanup();
-    sid = null;
-    show('room', false);
-    return;
-  }
-
-  $('who').textContent = user.email;
+  connection('Verificando servidor...');
 
   try {
     const result = await call('ownerStatus')();
 
     if (auth.currentUser?.uid !== user.uid) return;
 
-    show('admin', result.data.isOwner);
+    isOwner = result.data.isOwner === true;
+
+    show('openAdmin', isOwner);
 
     show(
       'bootstrap',
-      !result.data.isOwner &&
-      user.email?.toLowerCase() === 'junhodorval@gmail.com'
+      !isOwner &&
+      user.email?.toLowerCase() ===
+      'junhodorval@gmail.com'
     );
+
+    connection('Servidor conectado');
+    status('');
+
   } catch (e) {
+    connection('Servidor indisponível');
     status(failure(e));
   }
+}
+
+onAuthStateChanged(auth, async user => {
+  cleanup();
+
+  sid = null;
+  isOwner = false;
+
+  show('login', !user);
+  show('gate', !!user);
+  show('room', false);
+  show('admin', false);
+  show('bootstrap', false);
+  show('openAdmin', false);
+
+  if (!user) {
+    connection('Desconectado');
+    return;
+  }
+
+  $('who').textContent = user.email || '';
+
+  await checkOwner(user);
 });
+
+$('retry').onclick = () => execute(
+  'retry',
+  async () => {
+    await checkOwner(auth.currentUser);
+  }
+);
 
 $('bootstrap').onclick = () => execute(
   'bootstrap',
   async () => {
     await call('bootstrapOwner')();
 
-    show('admin', true);
-    show('bootstrap', false);
+    await checkOwner(auth.currentUser);
 
-    status('Defina a senha privada da sala.');
-  }
-);
-
-$('logout').onclick = () => execute(
-  'logout',
-  async () => {
-    if (sid) {
-      await call('leaveRoom')();
+    if (isOwner) {
+      show('admin', true);
+      status('Defina a senha privada da sala.');
     }
-
-    cleanup();
-    sid = null;
-
-    await signOut(auth);
-
-    status('');
   }
 );
+
+$('openAdmin').onclick = () => {
+  if (isOwner) show('admin', true);
+};
+
+$('closeAdmin').onclick = () => {
+  show('admin', false);
+};
+
+// ENTRADA NA SALA
 
 $('join').onclick = () => execute(
   'join',
@@ -512,7 +666,7 @@ $('join').onclick = () => execute(
     const password = $('password').value;
 
     if (password.length < 8) {
-      status('A senha precisa ter pelo menos 8 caracteres.');
+      status('Digite uma senha de pelo menos 8 caracteres.');
       return;
     }
 
@@ -522,17 +676,25 @@ $('join').onclick = () => execute(
       await call('joinRoom')({ password })
     ).data;
 
+    if (!result.sid || !result.endsAtMs) {
+      throw new Error('Resposta inválida do servidor.');
+    }
+
+    cleanup();
+
     sid = result.sid;
+    canShare = result.canShare === true;
 
     $('password').value = '';
 
     show('gate', false);
     show('room', true);
+    show('admin', false);
 
     $('roomInfo').textContent =
-      `Sala privada · ${result.maxParticipants} participantes`;
+      `Canal privado · Limite de ${result.maxParticipants} jogadores`;
 
-    $('share').disabled = !result.canShare;
+    $('share').disabled = !canShare;
 
     listenMembers();
     listenSignals();
@@ -543,61 +705,109 @@ $('join').onclick = () => execute(
       Math.max(0, result.endsAtMs - Date.now())
     );
 
-    status('Conectado.');
+    connection('Na sala');
+    status('');
   }
 );
 
-function listenMembers() {
-  unsub?.();
+// PARTICIPANTES
 
-  unsub = onSnapshot(
+function listenMembers() {
+  membersUnsub?.();
+
+  membersUnsub = onSnapshot(
     collection(db, 'sessions', sid, 'members'),
+
     snap => {
       $('members').replaceChildren();
 
+      const active = new Set();
+
       snap.forEach(d => {
-        const el = document.createElement('div');
+        active.add(d.id);
 
-        el.className = 'member';
+        const name = String(
+          d.data().nome || 'Jogador'
+        );
 
-        el.textContent =
-          d.data().nome || d.id;
+        const card = document.createElement('div');
+        card.className = 'member';
 
-        $('members').append(el);
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar';
+        avatar.textContent =
+          name.slice(0, 1).toUpperCase();
+
+        const label = document.createElement('div');
+        label.textContent = name;
+
+        card.append(avatar, label);
+
+        if (d.id === auth.currentUser?.uid) {
+          const you = document.createElement('small');
+          you.className = 'muted';
+          you.textContent = 'Você';
+          card.append(you);
+        }
+
+        $('members').append(card);
       });
-
-      const active = new Set(
-        snap.docs.map(d => d.id)
-      );
 
       for (const [uid, pc] of pcs) {
         if (!active.has(uid)) {
           pc.close();
           pcs.delete(uid);
+          pendingIce.delete(uid);
+        }
+      }
+
+      if (localStream) {
+        for (const uid of active) {
+          if (
+            uid !== auth.currentUser?.uid &&
+            !pcs.has(uid)
+          ) {
+            startPeer(uid, true)
+              .catch(e => status(failure(e)));
+          }
         }
       }
     },
-    e => status(failure(e))
+
+    e => {
+      console.error(e);
+      disconnectLocal();
+      status(failure(e));
+    }
   );
 }
+
+// VALIDAÇÃO CONTÍNUA DO ACESSO
 
 function listenAccess() {
   accessUnsub?.();
 
   accessUnsub = onSnapshot(
     doc(db, 'access', auth.currentUser.uid),
+
     snap => {
+      const data = snap.data();
+
       if (
         !snap.exists() ||
-        snap.data().sid !== sid ||
-        snap.data().expiresAt.toMillis() <= Date.now()
+        data.sid !== sid ||
+        !data.expiresAt ||
+        data.expiresAt.toMillis() <= Date.now()
       ) {
         disconnectLocal();
       }
     },
+
     () => disconnectLocal()
   );
 }
+
+// WEBRTC
 
 async function sendSignal(uid, type, data) {
   if (!sid || !auth.currentUser) return;
@@ -628,31 +838,46 @@ async function startPeer(uid, initiator) {
 
     pcs.set(uid, pc);
 
-    pc.ontrack = e => {
-      $('remote').srcObject =
-        e.streams[0] || new MediaStream([e.track]);
+    pc.ontrack = event => {
+      if (!localStream) {
+        $('remote').muted = false;
+
+        $('remote').srcObject =
+          event.streams[0] ||
+          new MediaStream([event.track]);
+      }
     };
 
-    pc.onicecandidate = e => {
-      if (e.candidate) {
+    pc.onicecandidate = event => {
+      if (event.candidate) {
         sendSignal(
           uid,
           'ice',
-          e.candidate.toJSON()
-        ).catch(err => status(failure(err)));
+          event.candidate.toJSON()
+        ).catch(e => status(failure(e)));
+      }
+    };
+
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'failed') {
+        status(
+          'Uma conexão de transmissão falhou. A rede pode exigir um servidor TURN.'
+        );
       }
     };
   }
 
   if (localStream) {
     for (const track of localStream.getTracks()) {
-      if (!pc.getSenders().some(s => s.track === track)) {
+      if (!pc.getSenders().some(
+        sender => sender.track === track
+      )) {
         pc.addTrack(track, localStream);
       }
     }
   }
 
-  if (initiator) {
+  if (initiator && pc.signalingState === 'stable') {
     const offer = await pc.createOffer();
 
     await pc.setLocalDescription(offer);
@@ -667,17 +892,19 @@ async function startPeer(uid, initiator) {
 }
 
 async function flushIce(uid, pc) {
-  const list = pendingIce.get(uid) || [];
-
-  for (const candidate of list) {
-    await pc.addIceCandidate(candidate);
-  }
+  const candidates = pendingIce.get(uid) || [];
 
   pendingIce.delete(uid);
+
+  for (const candidate of candidates) {
+    await pc.addIceCandidate(candidate);
+  }
 }
 
 function listenSignals() {
-  signalUnsub?.();
+  signalsUnsub?.();
+
+  const currentGeneration = generation;
 
   const q = query(
     collection(db, 'sessions', sid, 'signals'),
@@ -686,18 +913,25 @@ function listenSignals() {
 
   let queue = Promise.resolve();
 
-  signalUnsub = onSnapshot(q, snap => {
+  signalsUnsub = onSnapshot(q, snap => {
     for (const change of snap.docChanges()) {
       if (change.type !== 'added') continue;
 
       queue = queue.then(async () => {
-        if (!sid) return;
+        if (
+          !sid ||
+          generation !== currentGeneration
+        ) return;
 
         const s = change.doc.data();
 
         const pc = await startPeer(s.from, false);
 
         if (s.type === 'offer') {
+          if (pc.signalingState !== 'stable') {
+            return;
+          }
+
           await pc.setRemoteDescription(s.data);
 
           await flushIce(s.from, pc);
@@ -713,9 +947,10 @@ function listenSignals() {
         }
 
         if (s.type === 'answer') {
-          await pc.setRemoteDescription(s.data);
-
-          await flushIce(s.from, pc);
+          if (pc.signalingState === 'have-local-offer') {
+            await pc.setRemoteDescription(s.data);
+            await flushIce(s.from, pc);
+          }
         }
 
         if (s.type === 'ice') {
@@ -724,36 +959,68 @@ function listenSignals() {
           } else {
             const list = pendingIce.get(s.from) || [];
 
-            list.push(s.data);
-
-            pendingIce.set(s.from, list);
+            if (list.length < 256) {
+              list.push(s.data);
+              pendingIce.set(s.from, list);
+            }
           }
         }
 
         await deleteDoc(change.doc.ref);
+
       }).catch(e => status(failure(e)));
     }
   }, e => status(failure(e)));
 }
 
+// COMPARTILHAMENTO DE TELA
+
 $('share').onclick = () => execute(
   'share',
   async () => {
-    if (!navigator.mediaDevices?.getDisplayMedia) {
-      status('Este navegador não suporta captura de tela.');
-      return;
+    if (!sid || !canShare) {
+      throw new Error('Sem permissão de transmissão.');
     }
 
     if (localStream) return;
 
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      status(
+        'A captura de tela não é suportada neste navegador. No Android, pode ser necessário o aplicativo nativo.'
+      );
+      return;
+    }
+
+    const currentGeneration = generation;
+
     const stream =
       await navigator.mediaDevices.getDisplayMedia({
-        video: true,
+        video: {
+          frameRate: {
+            ideal: 30,
+            max: 30
+          }
+        },
         audio: true
       });
 
     try {
+      if (
+        !sid ||
+        generation !== currentGeneration
+      ) {
+        throw new Error('A sessão foi encerrada.');
+      }
+
       await call('requestShare')();
+
+      if (
+        !sid ||
+        generation !== currentGeneration
+      ) {
+        throw new Error('A sessão foi encerrada.');
+      }
+
     } catch (e) {
       stream.getTracks().forEach(t => t.stop());
       throw e;
@@ -768,51 +1035,215 @@ $('share').onclick = () => execute(
       stopShare().catch(e => status(failure(e)));
     };
 
-    const { getDocs } = await import(
-      'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'
-    );
+    try {
+      const members = await getDocs(
+        collection(db, 'sessions', sid, 'members')
+      );
 
-    const members = await getDocs(
-      collection(db, 'sessions', sid, 'members')
-    );
-
-    for (const member of members.docs) {
-      if (member.id !== auth.currentUser.uid) {
-        await startPeer(member.id, true);
+      for (const member of members.docs) {
+        if (member.id !== auth.currentUser.uid) {
+          await startPeer(member.id, true);
+        }
       }
-    }
 
-    status('Compartilhamento iniciado.');
+      status('Transmissão iniciada.');
+
+    } catch (e) {
+      await stopShare().catch(console.error);
+      throw e;
+    }
   }
 );
 
 async function stopShare() {
-  const tracks = localStream?.getTracks() || [];
+  if (stopping || !localStream) return;
 
-  for (const pc of pcs.values()) {
-    for (const sender of pc.getSenders()) {
-      if (tracks.includes(sender.track)) {
-        await sender.replaceTrack(null);
-      }
-    }
-  }
+  stopping = true;
 
-  tracks.forEach(t => t.stop());
-
+  const stream = localStream;
   localStream = null;
 
-  $('remote').srcObject = null;
-  $('remote').muted = false;
+  try {
+    const tracks = stream.getTracks();
 
-  await call('stopShare')();
+    tracks.forEach(track => {
+      track.onended = null;
+      track.stop();
+    });
 
-  status('Transmissão encerrada.');
+    for (const pc of pcs.values()) {
+      for (const sender of pc.getSenders()) {
+        if (tracks.includes(sender.track)) {
+          await sender.replaceTrack(null);
+        }
+      }
+    }
+
+    if ($('remote').srcObject === stream) {
+      $('remote').srcObject = null;
+    }
+
+    $('remote').muted = false;
+
+    if (sid) {
+      await call('stopShare')();
+    }
+
+    status('Transmissão encerrada.');
+
+  } finally {
+    stopping = false;
+  }
 }
 
 $('stopShare').onclick = () => execute(
   'stopShare',
   stopShare
 );
+
+// TELA CHEIA
+
+$('fullscreen').onclick = () => execute(
+  'fullscreen',
+  async () => {
+    const video = $('remote');
+
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else if (video.requestFullscreen) {
+      await video.requestFullscreen();
+    } else if (video.webkitEnterFullscreen) {
+      video.webkitEnterFullscreen();
+    } else {
+      status('Tela cheia não suportada neste navegador.');
+    }
+  }
+);
+
+// ADMINISTRAÇÃO
+
+$('savePassword').onclick = () => execute(
+  'savePassword',
+  async () => {
+    if (!isOwner) return;
+
+    const password = $('newPassword').value;
+
+    if (password.length < 8) {
+      status('A senha deve ter pelo menos 8 caracteres.');
+      return;
+    }
+
+    await call('setRoomPassword')({ password });
+
+    $('newPassword').value = '';
+
+    status('Senha atualizada. Sessões anteriores revogadas.');
+  }
+);
+
+$('authorize').onclick = () => execute(
+  'authorize',
+  async () => {
+    if (!isOwner) return;
+
+    const email = $('playerEmail').value.trim();
+    const nome = $('playerName').value.trim();
+
+    if (!/^[^\s/@]+@[^\s/@]+\.[^\s/@]+$/.test(email)) {
+      status('Digite um e-mail válido.');
+      return;
+    }
+
+    await call('authorizePlayer')({
+      email,
+      nome
+    });
+
+    $('playerEmail').value = '';
+    $('playerName').value = '';
+
+    status('Jogador autorizado.');
+  }
+);
+
+$('closeRoom').onclick = () => execute(
+  'closeRoom',
+  async () => {
+    if (!isOwner) return;
+
+    if (!confirm('Encerrar todas as sessões e bloquear a sala?')) {
+      return;
+    }
+
+    await call('closeRoom')({ lock: true });
+
+    disconnectLocal();
+
+    status('Sala encerrada e bloqueada.');
+  }
+);
+
+$('unlockRoom').onclick = () => execute(
+  'unlockRoom',
+  async () => {
+    if (!isOwner) return;
+
+    await call('closeRoom')({ lock: false });
+
+    status('Sala desbloqueada. Sessões anteriores encerradas.');
+  }
+);
+
+// LIMPEZA DE CONEXÕES
+
+function cleanup() {
+  generation++;
+
+  membersUnsub?.();
+  signalsUnsub?.();
+  accessUnsub?.();
+
+  membersUnsub = null;
+  signalsUnsub = null;
+  accessUnsub = null;
+
+  clearTimeout(sessionTimer);
+
+  pcs.forEach(pc => {
+    pc.onicecandidate = null;
+    pc.ontrack = null;
+    pc.close();
+  });
+
+  pcs.clear();
+  pendingIce.clear();
+
+  localStream?.getTracks().forEach(track => {
+    track.onended = null;
+    track.stop();
+  });
+
+  localStream = null;
+
+  $('remote').srcObject = null;
+  $('remote').muted = false;
+}
+
+function disconnectLocal() {
+  cleanup();
+
+  sid = null;
+  canShare = false;
+
+  show('room', false);
+  show('gate', !!auth.currentUser);
+
+  connection('Fora da sala');
+  status('Desconectado da sala.');
+}
+
+// SAIR
 
 $('leave').onclick = () => execute(
   'leave',
@@ -825,70 +1256,36 @@ $('leave').onclick = () => execute(
   }
 );
 
-function cleanup() {
-  unsub?.();
-  signalUnsub?.();
-  accessUnsub?.();
-
-  unsub = null;
-  signalUnsub = null;
-  accessUnsub = null;
-
-  clearTimeout(sessionTimer);
-
-  pcs.forEach(pc => pc.close());
-
-  pcs.clear();
-  pendingIce.clear();
-
-  localStream?.getTracks().forEach(
-    track => track.stop()
-  );
-
-  localStream = null;
-
-  $('remote').srcObject = null;
-  $('remote').muted = false;
-}
-
-function disconnectLocal() {
-  cleanup();
-
-  sid = null;
-
-  show('room', false);
-  show('gate', !!auth.currentUser);
-
-  status('Desconectado da sala.');
-}
-
-$('savePassword').onclick = () => execute(
-  'savePassword',
+$('logout').onclick = () => execute(
+  'logout',
   async () => {
-    await call('setRoomPassword')({
-      password: $('newPassword').value
-    });
-
-    $('newPassword').value = '';
-
-    status('Senha atualizada.');
+    try {
+      if (sid) {
+        await call('leaveRoom')();
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      disconnectLocal();
+      await signOut(auth);
+      status('');
+    }
   }
 );
 
-$('authorize').onclick = () => execute(
-  'authorize',
-  async () => {
-    await call('authorizePlayer')({
-      email: $('playerEmail').value,
-      nome: $('playerName').value
-    });
-
-    $('playerEmail').value = '';
-    $('playerName').value = '';
-
-    status('Jogador autorizado.');
+$('password').addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    $('join').click();
   }
-);
+});
+
+window.addEventListener('offline', () => {
+  connection('Sem internet');
+});
+
+window.addEventListener('online', () => {
+  connection('Internet restabelecida');
+});
 
 </script>
 
