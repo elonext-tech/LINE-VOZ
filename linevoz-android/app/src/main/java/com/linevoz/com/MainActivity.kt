@@ -359,7 +359,7 @@ class MainActivity : ComponentActivity() {
 
                 } catch (e: com.google.android.gms.common.api.ApiException) {
                     msg = when (e.statusCode) {
-                        10 -> "Erro 10 do Google. Confira o pacote e o SHA-1 desta versão no Firebase. $version"
+                        10 -> "O Google não reconheceu a assinatura do aplicativo. Avise o administrador (erro 10)."
                         12501 -> { notices.showSnackbar("Login cancelado."); "" }
                         7 -> "Falha na rede. Confira a conexão e tente novamente."
                         else -> "Falha no login Google (código ${e.statusCode})."
@@ -746,7 +746,6 @@ class MainActivity : ComponentActivity() {
                     text = {
                       Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                           verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(version, color = crystal, style = MaterialTheme.typography.labelSmall)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Qualidade automática", Modifier.weight(1f))
                             Switch(checked = autoQuality, enabled = !sharing && !captureBusy,

@@ -113,7 +113,6 @@ fun AccessMenu(
                         page = null
                         onLogout()
                     }
-                    Text("v$release", style = MaterialTheme.typography.labelSmall)
                 }
                 AccessPage.ACCOUNT -> {
                     if (name.isNotBlank()) Text(name, style = MaterialTheme.typography.titleMedium)
