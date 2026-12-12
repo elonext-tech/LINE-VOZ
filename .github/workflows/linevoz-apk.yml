@@ -114,7 +114,7 @@ jobs:
           cd "$ANDROID_ROOT"
 
           gradle --no-daemon \
-            :app:assembleDebug \
+            :app:clean :app:assembleDebug \
             --stacktrace
 
       - name: Verificar APK
@@ -130,9 +130,9 @@ jobs:
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK" > "$RUNNER_TEMP/linevoz-badging.txt"
           grep -F -- "-${GITHUB_SHA:0:12}'" "$RUNNER_TEMP/linevoz-badging.txt"
 
-          cp "$APK" "$GITHUB_WORKSPACE/apk-output/LineVoz.apk"
+          cp "$APK" "$GITHUB_WORKSPACE/apk-output/LineVoz-${{ github.sha }}.apk"
 
-          sha256sum "$GITHUB_WORKSPACE/apk-output/LineVoz.apk"
+          sha256sum "$GITHUB_WORKSPACE/apk-output/LineVoz-${{ github.sha }}.apk"
 
       - name: Verificar certificado
         shell: bash
@@ -141,12 +141,12 @@ jobs:
             verify \
             --verbose \
             --print-certs \
-            "$GITHUB_WORKSPACE/apk-output/LineVoz.apk"
+            "$GITHUB_WORKSPACE/apk-output/LineVoz-${{ github.sha }}.apk"
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: LineVoz-APK-${{ github.sha }}
-          path: apk-output/LineVoz.apk
+          path: apk-output/LineVoz-${{ github.sha }}.apk
           if-no-files-found: error
           retention-days: 30

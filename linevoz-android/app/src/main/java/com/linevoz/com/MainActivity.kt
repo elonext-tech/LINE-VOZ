@@ -27,6 +27,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -92,25 +97,71 @@ class MainActivity : ComponentActivity() {
         danger: Boolean = false,
         action: () -> Unit
     ) {
-        TextButton(
-            onClick = action,
-            modifier = Modifier.size(44.dp),
-            shape = CircleShape,
-            contentPadding = PaddingValues(0.dp),
-            colors = ButtonDefaults.textButtonColors(
-                containerColor = Color(0x18FFFFFF),
-                contentColor = when {
-                    danger -> orange
-                    active -> cyan
-                    else -> crystal
+        val tint = when {
+            danger -> orange
+            active -> cyan
+            else -> crystal
+        }
+        IconButton(onClick = action, modifier = Modifier.size(48.dp)
+            .background(Color(0x18FFFFFF), CircleShape)
+            .semantics { contentDescription = label }) {
+            Canvas(Modifier.size(24.dp)) {
+                val u = size.width / 24
+                val stroke = Stroke(width = 1.8f*u, cap = StrokeCap.Round)
+                fun line(x: Int, y: Int, a: Int, b: Int) = drawLine(tint,
+                    Offset(x*u,y*u), Offset(a*u,b*u), stroke.width, StrokeCap.Round)
+                fun rect(x: Int,y: Int,w: Int,h: Int) = drawRoundRect(tint,Offset(x*u,y*u),
+                    Size(w*u,h*u),CornerRadius(2*u),style=stroke)
+                when (label) {
+                    "Mic", "Mudo" -> {
+                        rect(9,2,6,12)
+                        drawArc(tint,0f,180f,false,Offset(5*u,4*u),Size(14*u,14*u),style=stroke)
+                        line(12,18,12,22)
+                        if (!active) line(3,3,21,21)
+                    }
+                    "Tela" -> {
+                        rect(2,3,20,14)
+                        line(12,17,12,21); line(8,21,16,21)
+                        line(12,14,12,7); line(9,10,12,7); line(15,10,12,7)
+                    }
+                    "Parar", "REC" -> drawRoundRect(tint,Offset(5*u,5*u),Size(14*u,14*u),CornerRadius(3*u))
+                    "Foco" -> {
+                        for (x in listOf(3,21)) for (y in listOf(3,21)) {
+                            line(x,y,if (x==3) 9 else 15,y)
+                            line(x,y,x,if (y==3) 9 else 15)
+                        }
+                    }
+                    "Ajustes" -> {
+                        line(3,7,7,7); line(13,7,21,7)
+                        line(3,17,11,17); line(17,17,21,17)
+                        drawCircle(tint,3*u,Offset(10*u,7*u),style=stroke)
+                        drawCircle(tint,3*u,Offset(14*u,17*u),style=stroke)
+                    }
+                    "Sair" -> {
+                        line(10,3,3,3); line(3,3,3,21); line(3,21,10,21)
+                        line(9,12,21,12); line(17,8,21,12); line(17,16,21,12)
+                    }
                 }
-            )
-        ) {
-            Text(
-                label,
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1
-            )
+            }
+        }
+    }
+
+    @Composable
+    private fun Choice(label: String, choices: List<Int>, value: Int, enabled: Boolean,
+                       onSelect: (Int) -> Unit) {
+        var open by remember { mutableStateOf(false) }
+        Box {
+            OutlinedButton(onClick = { open = true }, enabled = enabled) {
+                Text("$value$label ▾")
+            }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                choices.forEach { n ->
+                    DropdownMenuItem(text = { Text("$n$label") }, onClick = {
+                        open = false
+                        onSelect(n)
+                    })
+                }
+            }
         }
     }
 
@@ -151,8 +202,12 @@ class MainActivity : ComponentActivity() {
             mutableStateOf<String?>(null)
         }
 
-        var visible by remember { mutableStateOf(true) }
-        var touch by remember { mutableStateOf(0) }
+        val version = remember {
+            @Suppress("DEPRECATION")
+            val installed = packageManager.getPackageInfo(packageName, 0)
+            @Suppress("DEPRECATION")
+            "LineVoz ${installed.versionName} • build ${installed.versionCode}"
+        }
         var captureBusy by remember { mutableStateOf(false) }
         var leaving by remember { mutableStateOf(false) }
 
@@ -161,7 +216,13 @@ class MainActivity : ComponentActivity() {
         val members by Rtc.members.collectAsState()
         val connection by Rtc.connection.collectAsState()
         val remoteVideos by Rtc.videos.collectAsState()
-        val names by Rtc.memberNames.collectAsState()
+        val roomNames by Rtc.memberNames.collectAsState()
+        val names = roomNames.toMutableMap().apply {
+            user?.displayName?.takeIf { it.isNotBlank() && '@' !in it }?.let { name ->
+                user?.uid?.takeIf { it in this }?.let { this[it] = name }
+            }
+        }
+        val transmission by Rtc.transmission.collectAsState()
         val speaking by Rtc.speaking.collectAsState()
 
         val compact = remoteVideos.isNotEmpty() || sharing
@@ -239,15 +300,6 @@ class MainActivity : ComponentActivity() {
                     checkFailed = true
                     msg = e.message ?: "Falha ao verificar conta"
                 }
-            }
-        }
-
-        LaunchedEffect(compact, touch, options, admin, pushToTalk, recording) {
-            visible = true
-
-            if (compact && !options && !admin && !pushToTalk && !recording) {
-                delay(3000)
-                visible = false
             }
         }
 
@@ -379,14 +431,14 @@ class MainActivity : ComponentActivity() {
             verticalArrangement = if (!joined) {
                 Arrangement.Center
             } else {
-                Arrangement.spacedBy(12.dp)
+                Arrangement.spacedBy(8.dp)
             }
         ) {
 
             if (checkFailed && user != null) {
                 TextButton(onClick = { retry++ }) { Text("Verificar conta") }
             }
-            if (!compact || visible || !joined) {
+            if (!compact || !joined) {
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically
@@ -406,7 +458,7 @@ class MainActivity : ComponentActivity() {
 
             }
             if (
-                    (owner || bootstrap) &&
+                    !joined && (owner || bootstrap) &&
                     !verifying &&
                     !entry
                 ) {
@@ -417,6 +469,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+            if (!joined && !entry) Text(version, color = crystal, style = MaterialTheme.typography.labelSmall)
             if (entry) {
 
                 TacticalEntry()
@@ -447,7 +500,7 @@ class MainActivity : ComponentActivity() {
                 Spacer(Modifier.height(16.dp))
 
                 Text(
-                    user?.email ?: "",
+                    user?.displayName?.takeIf { it.isNotBlank() } ?: user?.email.orEmpty(),
                     color = crystal,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -600,19 +653,18 @@ class MainActivity : ComponentActivity() {
 
             } else {
 
-                if (visible || !compact) {
-                    Text(
-                        "${members.size}/8 • $status",
-                        color = crystal,
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                }
-
+                Text("${members.size}/8 • ${videos.size} telas • $status",
+                    color = crystal, style = MaterialTheme.typography.labelMedium)
+                if (transmission.isNotBlank()) Text(transmission, color = cyan,
+                    style = MaterialTheme.typography.labelSmall)
                 if (videos.isNotEmpty()) {
-                    Text("${videos.size}/8 transmitindo", color = crystal)
-
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        val columns = minOf(videos.size, if (maxWidth > 600.dp) 4 else 2)
+                        val columns = minOf(videos.size, when {
+                            maxWidth <= 600.dp -> 2
+                            videos.size in 5..6 || videos.size == 3 -> 3
+                            videos.size == 4 -> 2
+                            else -> 4
+                        })
                         val width = maxWidth
                         val others = videos.keys.sorted().filter { it != focus }
                         val count = if (focus == null) columns else 3
@@ -637,7 +689,7 @@ class MainActivity : ComponentActivity() {
                                             VideoSurface(track)
                                             Box(Modifier.fillMaxSize().pointerInput(uid, focus) {
                                                 detectTapGestures(
-                                                    onTap = { focus = if (focus == uid) null else uid; touch++ },
+                                                    onTap = { focus = if (focus == uid) null else uid },
                                                     onDoubleTap = { focus = uid; cinema = true }
                                                 )
                                             })
@@ -647,9 +699,9 @@ class MainActivity : ComponentActivity() {
                                             val state = if (uid == self) "Prévia local" else connection[uid] ?: "Conectando"
                                             Text("● ", color = if (state == "Conectado" || uid == self) orange else Color.Gray,
                                                 modifier = Modifier.semantics { contentDescription = state })
-                                            Text(if (uid == self) "Minha tela" else names[uid] ?: uid,
-                                                color = crystal, maxLines = 1, modifier = Modifier.weight(1f))
-                                            if (uid != self && state != "Conectado") Text(state, color = Color.LightGray, maxLines = 1)
+                                            Text(if (uid == self) "${names[uid] ?: "Minha tela"} • eu" else names[uid] ?: "Jogador",
+                                                color = crystal, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+
                                             Text("⛶", color = Color(0xFF00D4FF))
                                         }
                                     }
@@ -657,124 +709,34 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
-                } else if (sharing) {
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(180.dp)
-                            .clickable {
-                                touch++
-                                visible = true
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            "Aguardando quadros da captura",
-                            color = orange
-                        )
-                    }
                 }
 
-                if (visible || !compact) {
-
-                    BoxWithConstraints(
-                        Modifier.fillMaxWidth()
-                    ) {
-
-                        val columns =
-                            if (maxWidth > 600.dp) 4 else 2
-
-                        Column(
-                            verticalArrangement =
-                                Arrangement.spacedBy(10.dp)
-                        ) {
-
-                            names.entries.toList()
-                                .chunked(columns)
-                                .forEach { group ->
-
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement =
-                                            Arrangement.spacedBy(10.dp)
-                                    ) {
-
-                                        group.forEach { (uid, name) ->
-
-                                            val active = uid in speaking
-
-                                            Column(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .clickable(enabled = uid != user?.uid) { Rtc.toggleVoice(uid) }
-                                            .height(112.dp)
-                                                    .background(
-                                                        Color(0x0FFFFFFF),
-                                                        RoundedCornerShape(16.dp)
-                                                    )
-                                                    .border(
-                                                        1.dp,
-                                                        if (active) {
-                                                            cyan
-                                                        } else {
-                                                            Color(0x15FFFFFF)
-                                                        },
-                                                        RoundedCornerShape(16.dp)
-                                                    )
-                                                    .padding(12.dp),
-                                                horizontalAlignment =
-                                                    Alignment.CenterHorizontally,
-                                                verticalArrangement =
-                                                    Arrangement.Center
-                                            ) {
-
-                                                Box(
-                                                    Modifier
-                                                        .size(44.dp)
-                                                        .background(
-                                                            Color(0xFF173B4C),
-                                                            CircleShape
-                                                        ),
-                                                    contentAlignment =
-                                                        Alignment.Center
-                                                ) {
-
-                                                    Text(
-                                                        name.take(2).uppercase(),
-                                                        color = crystal
-                                                    )
-                                                }
-
-                                                Spacer(
-                                                    Modifier.height(8.dp)
-                                                )
-
-                                                Text(
-                                                    if (uid in muted) "Mudo • $name" else name,
-                                                    color =
-                                                        if (active) cyan
-                                                        else crystal,
-                                                    maxLines = 1,
-                                                    overflow =
-                                                        TextOverflow.Ellipsis
-                                                )
-                                            }
-                                        }
-
-                                        repeat(columns - group.size) {
-                                            Spacer(
-                                                Modifier.weight(1f)
-                                            )
-                                        }
-                                    }
-                                }
-                        }
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    names.forEach { (uid, name) ->
+                        val tint = if (uid in speaking) cyan else crystal
+                        Text(if (uid in muted) "Mudo • $name" else name, color = tint,
+                            style = MaterialTheme.typography.labelMedium, maxLines = 1,
+                            modifier = Modifier.background(Color(0x18FFFFFF), CircleShape)
+                                .clickable(enabled = uid != self) { Rtc.toggleVoice(uid) }
+                                .padding(horizontal = 12.dp, vertical = 10.dp))
                     }
-
-                    if (clipMessage.isNotEmpty()) Text(clipMessage)
-                    if (options) {
-                        Text(Rtc.diagnostics.collectAsState().value, color = crystal)
+                }
+                if (clipMessage.isNotEmpty()) Text(clipMessage)
+                if (options) AlertDialog(
+                    onDismissRequest = { options = false },
+                    containerColor = dark,
+                    title = { Text("Ajustes", color = cyan) },
+                    confirmButton = { TextButton(onClick = { options = false }) { Text("Concluir") } },
+                    text = {
+                      Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                          verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(version, color = crystal, style = MaterialTheme.typography.labelSmall)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Choice("p", listOf(480,720,1080,1440,2160), height, !sharing && !captureBusy) { height = it }
+                            Choice(" FPS", listOf(30,60), fps, !sharing && !captureBusy) { fps = it }
+                        }
+                        if (sharing) Text("Pare a transmissão para alterar a qualidade.")
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Segurar para falar")
                             Switch(checked = pushToTalk, onCheckedChange = {
@@ -793,6 +755,7 @@ class MainActivity : ComponentActivity() {
                         }
                         if (videos.isNotEmpty()) OutlinedButton(onClick = {
                             focus = focus ?: videos.keys.first()
+                            options = false
                             cinema = true
                         }) { Text("Tela cheia") }
 
@@ -804,30 +767,14 @@ class MainActivity : ComponentActivity() {
                                 Rtc.volume(uid, it)
                             }, modifier = Modifier.widthIn(max = 280.dp))
                         }
-                        Text(
-                            "Qualidade: ${height}p / $fps FPS"
-                        )
-
-                        listOf(
-                            480, 720, 1080, 1440, 2160
-                        ).forEach { h ->
-
-                            OutlinedButton(
-                                onClick = {
-                                    height = h
-                                    fps = if (h == 480) 30 else 60
-                                },
-                                enabled = !sharing && !captureBusy,
-                                modifier = Modifier
-                                    .widthIn(max = 280.dp)
-                                    .fillMaxWidth()
-                            ) {
-                                Text("${h}p")
-                            }
+                        Text("Diagnóstico de mídia", color = cyan)
+                        androidx.compose.foundation.text.selection.SelectionContainer {
+                            Text(Rtc.diagnostics.collectAsState().value, color = crystal,
+                                style = MaterialTheme.typography.bodySmall)
                         }
+                      }
                     }
-
-                }
+                )
             }
 
             if (msg.isNotBlank()) {
@@ -844,18 +791,15 @@ class MainActivity : ComponentActivity() {
 
         if (joined) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
             .background(dark).padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
-                if (visible || !compact) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement =
-                            Arrangement.spacedBy(
-                                6.dp,
-                                Alignment.CenterHorizontally
-                            )
-                    ) {
-
+                    Row(Modifier.widthIn(max = 440.dp).fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceEvenly) {
+                        if (owner || bootstrap) {
+                            TextButton(onClick = { admin = true }, modifier = Modifier.size(48.dp),
+                                contentPadding = PaddingValues(0.dp)) { Text("ADM", color = orange) }
+                        }
                         if (pushToTalk) {
-                            Box(Modifier.size(44.dp).background(Color(0x18FFFFFF), CircleShape)
+                            Box(Modifier.size(48.dp).background(Color(0x18FFFFFF), CircleShape)
                                 .pointerInput(Unit) {
                                     detectTapGestures(onPress = {
                                         mic = true
@@ -875,7 +819,6 @@ class MainActivity : ComponentActivity() {
                         ) {
                             mic = !mic
                             Rtc.mic(mic)
-                            touch++
                         }
 
                         Dock(
@@ -884,7 +827,6 @@ class MainActivity : ComponentActivity() {
                             danger = sharing
                         ) {
 
-                            touch++
 
                             if (sharing) {
 
@@ -928,16 +870,14 @@ class MainActivity : ComponentActivity() {
                                     null
                                 }
 
-                            touch++
                         }
 
-                        Dock(if (recording) "REC" else "Opções", options, danger = recording) {
+                        Dock(if (recording) "REC" else "Ajustes", options, danger = recording) {
                             if (recording) {
                                 Clip.stop()
                                 return@Dock
                             }
                             options = !options
-                            touch++
                         }
 
                         Dock(
@@ -966,39 +906,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                } else {
-
-                    Row(
-                        horizontalArrangement =
-                            Arrangement.spacedBy(8.dp)
-                    ) {
-
-                        Dock("Menu", false) {
-                            touch++
-                            visible = true
-                        }
-
-                        if (sharing) {
-
-                            Dock(
-                                "Parar",
-                                true,
-                                danger = true
-                            ) {
-
-                                Rtc.stopShare()
-
-                                scope.launch {
-                                    runCatching {
-                                        Api.call("stopShare")
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
             }
-
         }
         if (admin && (owner || bootstrap)) {
 

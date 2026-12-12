@@ -29,7 +29,7 @@
 #media.focus .chosen{grid-column:1/-1;order:-1;border-color:var(--cyan)}
 #diagnostics{white-space:pre-wrap;overflow-wrap:anywhere}
 #apk{color:var(--cyan);padding:8px}
-</style><main><header><h1>Line<span style="color:#ff6500">Voz</span></h1><button id="adminToggle" hidden>ADM</button></header><section id="login"><button id="google">Entrar com Google</button></section><section id="access" hidden><p id="account"></p><button id="bootstrap" hidden>Ativar proprietário</button><h2>Acesso privado</h2><div id="pin"><span></span><span></span><span></span><span></span><input id="password" type="password" inputmode="numeric" maxlength="4" aria-label="Senha da sala de quatro números" autocomplete="off"><i id="scan"></i></div><div id="spin" hidden aria-label="Verificando"><i></i><i></i><i></i><i></i></div><button id="join">Entrar na sala</button><button id="clearPin">Limpar PIN</button><button id="logout">Sair</button></section><section id="confirm" hidden><svg viewBox="0 0 80 80"><g fill="#258ba5" stroke="#bdf6ff" stroke-width=".5"><path d="M40 7 37 34 10 40 22 20Z"/><path d="M40 7 58 20 70 40 43 34Z"/><path d="M10 40 37 46 40 73 22 60Z"/><path d="M70 40 58 60 40 73 43 46Z"/></g><path fill="#ff6500" d="M40 34 46 40 40 46 34 40Z"/></svg><strong>Equipe pronta</strong><p>Acesso autorizado</p></section><section id="admin" hidden><h2>Administração</h2><small id="usage"></small><input id="newpass" type="password" placeholder="Nova senha (4 números)" inputmode="numeric" maxlength="4"><button id="save">Definir senha</button><input id="email" type="email" placeholder="Google do jogador"><input id="name" placeholder="Nome"><button id="authorize">Autorizar</button><button id="list">Atualizar lista</button><button id="lock">Bloquear</button><button id="unlock">Desbloquear</button><button id="endAll">Encerrar sessão de todos</button><div id="allowed"></div><h3>Conectados</h3><div id="online"></div></section><section id="room" hidden><h2>Sala <small id="count"></small></h2><div id="members"></div><small id="liveCount" hidden></small><div id="media"></div><div id="dock"><button id="mic">Microfone</button><button id="share">Transmitir tela</button><button id="record">Gravar tela</button><button id="focus">Expandir</button><button id="more">Ajustes</button><button id="leave">Desconectar</button></div><div id="options" hidden><label><input type="checkbox" id="ptt">Segure espaço para falar</label> <label>Qualidade <select id="quality"><option value="480">480p30</option><option value="720">720p60</option><option value="1080" selected>1080p60</option><option value="1440">1440p60</option><option value="2160">Nitro 4K60</option></select></label><small id="latency"></small> <small id="stats"></small><pre id="diagnostics"></pre></div></section><a id="apk" href="https://github.com/oanalistapro/MEU-PDF/actions/workflows/linevoz-apk.yml" target="_blank" rel="noopener">Android · APK de teste no GitHub Actions</a><p id="status" role="status"></p></main><script type="module">
+</style><main><header><h1>Line<span style="color:#ff6500">Voz</span></h1><button id="adminToggle" hidden>ADM</button></header><section id="login"><button id="google">Entrar com Google</button></section><section id="access" hidden><p id="account"></p><button id="bootstrap" hidden>Ativar proprietário</button><h2>Acesso privado</h2><div id="pin"><span></span><span></span><span></span><span></span><input id="password" type="password" inputmode="numeric" maxlength="4" aria-label="Senha da sala de quatro números" autocomplete="off"><i id="scan"></i></div><div id="spin" hidden aria-label="Verificando"><i></i><i></i><i></i><i></i></div><button id="join">Entrar na sala</button><button id="clearPin">Limpar PIN</button><button id="logout">Sair</button></section><section id="confirm" hidden><svg viewBox="0 0 80 80"><g fill="#258ba5" stroke="#bdf6ff" stroke-width=".5"><path d="M40 7 37 34 10 40 22 20Z"/><path d="M40 7 58 20 70 40 43 34Z"/><path d="M10 40 37 46 40 73 22 60Z"/><path d="M70 40 58 60 40 73 43 46Z"/></g><path fill="#ff6500" d="M40 34 46 40 40 46 34 40Z"/></svg><strong>Equipe pronta</strong><p>Acesso autorizado</p></section><section id="admin" hidden><h2>Administração</h2><small id="usage"></small><input id="newpass" type="password" placeholder="Nova senha (4 números)" inputmode="numeric" maxlength="4"><button id="save">Definir senha</button><input id="email" type="email" placeholder="Google do jogador"><input id="name" placeholder="Nome"><button id="authorize">Autorizar</button><button id="list">Atualizar lista</button><button id="lock">Bloquear</button><button id="unlock">Desbloquear</button><button id="endAll">Encerrar sessão de todos</button><div id="allowed"></div><h3>Conectados</h3><div id="online"></div></section><section id="room" hidden><h2>Sala <small id="count"></small></h2><div id="members"></div><small id="liveCount" hidden></small><div id="media"></div><div id="dock"><button id="mic">Microfone</button><button id="share">Transmitir tela</button><button id="record">Gravar tela</button><button id="focus">Expandir</button><button id="more">Ajustes</button><button id="leave">Desconectar</button></div><div id="options" hidden><label><input type="checkbox" id="ptt">Segure espaço para falar</label> <label>Qualidade <select id="quality"><option value="480">480p30</option><option value="720">720p60</option><option value="1080" selected>1080p60</option><option value="1440">1440p60</option><option value="2160">Nitro 4K60</option></select></label><small id="latency"></small> <small id="stats"></small><pre id="diagnostics"></pre></div></section><a id="apk" href="https://github.com/oanalistapro/MEU-PDF/actions/workflows/linevoz-apk.yml?query=branch%3Amain+status%3Asuccess" target="_blank" rel="noopener">Android 1.2.1 · APK de teste no Actions (última execução aprovada da main)</a><p id="status" role="status"></p></main><script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 const auth=getAuth(initializeApp({apiKey:'AIzaSyC5BKnjDxl1XNr0MgipbR3OGUhIvJ70Eek',authDomain:'itzin-dc8f1.firebaseapp.com',projectId:'itzin-dc8f1',appId:'1:403729690672:web:c02b19716a32056ac5bdf5'}));
@@ -70,6 +70,10 @@ function selectVideo(video){
  }
  $('media').classList.toggle('focus',pick);
 }
+function playerName(member,self=false){
+ return [member.nome,member.displayName,member.name,self&&auth.currentUser?.displayName]
+   .find(n=>typeof n==='string'&&n.trim()&&!n.includes('@'))?.trim()|| (self?'Minha tela':'Jogador');
+}
 function media(id,kind,stream){
  let e=$(id);
  if(!e){
@@ -87,7 +91,7 @@ function media(id,kind,stream){
   }else{e.controls=true;$('media').append(e)}
  }
  if(kind==='video'){
-  const name=id==='local'?'Minha tela':peers.get(id.slice(1))?.name||'Jogador';
+  const name=id==='local'?playerName({},true):peers.get(id.slice(1))?.name||'Jogador';
   const button=e.nextElementSibling;
   if(button.firstChild.textContent!==name)button.firstChild.textContent=name;
   button.setAttribute('aria-label','Ampliar '+name);
@@ -96,7 +100,7 @@ function media(id,kind,stream){
  if(e.paused)e.play().catch(()=>{if(kind==='audio')msg('Toque na sala para liberar o áudio')});
  return e
 }
-function remove(uid){peers.get(uid)?.pc.close();peers.delete(uid);$('a'+uid)?.remove();removeVideo(uid)}
+function remove(uid){peers.get(uid)?.releaseProbe?.();peers.get(uid)?.pc.close();peers.delete(uid);$('a'+uid)?.remove();removeVideo(uid)}
 async function tracks(p){for(const t of p.pc.getTransceivers()){t.direction='sendrecv';const next=(t.receiver.track.kind==='audio'?mic?.getAudioTracks()[0]:screen?.getVideoTracks()[0])||null;if(t.sender.track!==next)await t.sender.replaceTrack(next)}}
 const levels=[{h:480,fps:30,b:1000000},{h:720,fps:60,b:4000000},{h:1080,fps:60,b:7000000},{h:1440,fps:60,b:10000000},{h:2160,fps:60,b:20000000}];
 let step=0,good=0,monitorBusy=false;
@@ -128,19 +132,31 @@ function peer(uid){
    if(e.track.kind==='audio'){const player=media('a'+uid,'audio',stream);player.muted=muted.has(uid);player.volume=p.volume??1;return}
    p.video=stream;
    p.frames=0;
-   // Some mobile engines expose decoded video before providing RTP counters.
+   // A reserved transceiver can stay silent until the player starts sharing.
+   p.releaseProbe?.();
    if(typeof HTMLVideoElement!=='undefined' && HTMLVideoElement.prototype.requestVideoFrameCallback){
-    const probe=document.createElement('video');
-    probe.muted=true;probe.playsInline=true;probe.srcObject=stream;
-    const release=()=>{probe.srcObject=null};
-    probe.requestVideoFrameCallback(()=>{
-     if(peers.get(uid)===p&&p.video===stream&&e.track.readyState==='live'){
-      p.lastFrame=Date.now();media('v'+uid,'video',stream);
-     }
-     release();
-    });
-    probe.play().catch(release);
-    setTimeout(release,15000);
+    const watch=()=>{
+     if(peers.get(uid)!==p||p.video!==stream||p.releaseProbe||$('v'+uid)?.srcObject===stream)return;
+     const probe=document.createElement('video');
+     probe.muted=true;probe.playsInline=true;probe.srcObject=stream;
+     const release=()=>{
+      clearTimeout(timer);
+      probe.srcObject=null;
+      if(p.releaseProbe===release)p.releaseProbe=null;
+     };
+     const timer=setTimeout(release,15000);
+     p.releaseProbe=release;
+     probe.requestVideoFrameCallback(()=>{
+      if(p.releaseProbe===release&&peers.get(uid)===p&&p.video===stream&&e.track.readyState==='live'){
+       p.lastFrame=Date.now();media('v'+uid,'video',stream);
+      }
+      release();
+     });
+     probe.play().catch(release);
+    };
+    e.track.onunmute=watch;
+    if(!e.track.muted)watch();
+    p.watchVideo=watch;
    }
    e.track.onended=()=>{if(p.video===stream&&peers.get(uid)===p)removeVideo(uid)};
  };
@@ -153,6 +169,7 @@ function peer(uid){
 const muted=new Set();
 function removeVideo(uid){
  const v=$('v'+uid);
+ peers.get(uid)?.releaseProbe?.();
  if(v && recordingSource===v && rec?.state==='recording')rec.stop();
  v?.closest(".tile")?.remove();
 }
@@ -179,13 +196,14 @@ async function monitor(p){
  try{
   const stats=['ICE='+p.pc.iceConnectionState];
   for(const r of (await p.pc.getStats()).values()){
-   if(r.kind==='video'){
+   if(r.kind==='video'||r.mediaType==='video'){
+    stats.push(r.type);
     for(const k of ['framesCaptured','framesEncoded','framesSent','framesReceived','framesDecoded','bytesSent','bytesReceived','packetsLost','framesPerSecond']){
      if(r[k]!=null)stats.push(k+'='+r[k]);
     }
    }
    if(r.type==='candidate-pair'&&r.nominated&&Number.isFinite(r.currentRoundTripTime))p.rtt=Math.round(r.currentRoundTripTime*1000);
-   if(!p.video||r.type!=='inbound-rtp'||r.kind!=='video')continue;
+   if(!p.video||r.type!=='inbound-rtp'||(r.kind||r.mediaType)!=='video')continue;
    if((r.framesDecoded??r.framesReceived)>p.frames && (r.framesDecoded!=null||$('v'+p.uid)?.videoWidth)){
     p.lastFrame=Date.now();
     if(peers.get(p.uid)===p){
@@ -252,17 +270,18 @@ async function poll(g,failures=0){
      if(p){
        const volume=document.createElement('input');
        volume.type='range';volume.min=0;volume.max=100;volume.value=100;
-       volume.setAttribute('aria-label','Volume de '+(m.nome||uid));
+       volume.setAttribute('aria-label','Volume de '+playerName(m));
        volume.style.cssText='width:76px;padding:0;margin:3px';
        volume.oninput=()=>{p.volume=volume.value/100;const a=$('a'+uid);if(a)a.volume=p.volume};
        d.insertBefore(volume,d.lastChild);
      }
      $('members').append(d);
     }
-    const name=m.nome||uid;
+    const name=playerName(m,self);
     if(p){
       p.name=name;p.sharing=m.sharing;
       if(m.sharing===false&&p.wasSharing)removeVideo(uid);
+      if(m.sharing===true&&!p.wasSharing)p.watchVideo?.();
       p.wasSharing=m.sharing===true;
       tasks.push(connect(p).catch(e=>msg(e.message)));
     }

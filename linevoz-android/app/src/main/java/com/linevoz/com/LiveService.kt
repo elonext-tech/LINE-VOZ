@@ -42,6 +42,7 @@ class LiveService : Service() {
       Rtc.status.value = e.message ?: "Falha no serviço de mídia"
       if (share) {
         Rtc.stopShare()
+        Rtc.reportCaptureError(e)
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main.immediate).launch {
           runCatching { Api.call("stopShare") }
         }

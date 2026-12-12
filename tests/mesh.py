@@ -7,13 +7,14 @@ html = Path('index.html').read_text()
 head, js = html.split('<script type="module">')
 fixture = """
 const uid=location.pathname.slice(1);
-const auth={currentUser:{uid,email:uid+'@example.org',getIdToken:async()=>uid}};
+const auth={currentUser:{uid,displayName:'Jogador '+uid,email:uid+'@example.org',getIdToken:async()=>uid}};
 function onAuthStateChanged(a,cb){cb(a.currentUser)}
 window.fetch=async(url,init)=>{
  const r=await window.room(uid,JSON.parse(init.body));
  return new Response(JSON.stringify(r),{status:r.error?403:200});
 };
 navigator.mediaDevices.getDisplayMedia=async(player=uid)=>{
+ if(typeof player==='object')player=uid;
  const canvas=document.createElement('canvas');
  canvas.width=160;canvas.height=90;
  const c=canvas.getContext('2d');
@@ -24,8 +25,9 @@ navigator.mediaDevices.getDisplayMedia=async(player=uid)=>{
 window.micState=()=>mic?.getAudioTracks()[0]?.enabled;
 window.tiles=async n=>{
  for(let i=1;i<=n;i++)if(i!=uid&&!document.getElementById('v'+i)){
-  const v=media('v'+i,'video',await navigator.mediaDevices.getDisplayMedia(i));
-  v.nextElementSibling.firstChild.textContent='Jogador '+i;
+  const stream=await navigator.mediaDevices.getDisplayMedia(i);
+  peers.set(String(i),{name:playerName({nome:i+'@example.org',displayName:'Jogador '+i})});
+  try {media('v'+i,'video',stream)} finally {peers.delete(String(i))}
  }
 };
 window.inspect=async()=>Promise.all([...peers.values()].map(async p=>{
@@ -107,6 +109,7 @@ with sync_playwright() as pw:
             p.wait_for_function("n=>document.querySelectorAll('.tile').length===n && [...document.querySelectorAll('.tile video')].every(v=>v.videoWidth && v.readyState>=2)",arg=i)
             assert p.inner_text('#liveCount')==f'{i}/8 transmitindo'
             assert len(set(p.locator('.tile').evaluate_all("els=>els.map(e=>e.dataset.uid)")))==i
+            assert sorted(p.locator('.tile button span').all_text_contents())==[f'Jogador {j}' for j in range(1,i+1)]
             if i==1:
                 p.click('.tile button')
                 p.wait_for_function('document.fullscreenElement?.id==="local"')

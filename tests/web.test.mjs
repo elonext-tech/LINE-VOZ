@@ -48,3 +48,28 @@ test('navegador sem captura oferece APK e não solicita transmissão',async()=>{
   assert.equal(state.requests,0);
   assert.equal(state.screen,null);
 });
+test('retoma a observação após expirar sem criar um cartão falso',()=>{
+  const frames=[],timers=[],shown=[];
+  class Probe {
+    requestVideoFrameCallback(fn){frames.push(fn)}
+    async play(){}
+  }
+  const state={
+    peers:new Map(),auth:{currentUser:{uid:'z'}},$:()=>null,
+    RTCPeerConnection:class {}, MediaStream:class {}, HTMLVideoElement:Probe,
+    document:{createElement:()=>new Probe()},
+    setTimeout:fn=>timers.push(fn),clearTimeout:()=>{},media:id=>shown.push(id)
+  };
+  vm.runInNewContext(code.slice(code.indexOf('function peer(uid)'),code.indexOf('const muted=')),state);
+  const p=state.peer('a'),track={kind:'video',readyState:'live',muted:true};
+  p.pc.ontrack({track});
+  assert.equal(frames.length,0);
+  track.muted=false;
+  track.onunmute();
+  timers[0]();
+  track.onunmute();
+  frames[0]();
+  assert.deepEqual(shown,[]);
+  frames[1]();
+  assert.deepEqual(shown,['va']);
+});

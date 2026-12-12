@@ -30,6 +30,7 @@ object Rtc {
     private var activeShares = emptySet<String>()
     val muted = MutableStateFlow<Set<String>>(emptySet())
     val connection = MutableStateFlow<Map<String, String>>(emptyMap())
+    val transmission = MutableStateFlow("")
     val diagnostics = MutableStateFlow("")
     val local = MutableStateFlow<VideoTrack?>(null)
 
@@ -61,6 +62,10 @@ object Rtc {
     private var asrc: AudioSource? = null
     private var video: VideoTrack? = null
     private var vsrc: VideoSource? = null
+    private val sourceFrames = java.util.concurrent.atomic.AtomicLong()
+    private val sourceProbe = VideoSink { sourceFrames.incrementAndGet() }
+    private var captureStarted = 0L
+    private var captureError = ""
     private var cap: ScreenCapturerAndroid? = null
     private var helper: SurfaceTextureHelper? = null
 
@@ -120,7 +125,11 @@ object Rtc {
         })
         audio = factory.createAudioTrack("voice", asrc)
 
+        // Negotiate a real sender even when screen consent comes much later.
+        // No projection or frames exist until LiveService receives consent.
+        prepareVideo()
         meterJob = scope.launch {
+            var lastLog = 0L
             while (isActive) {
 
                 peers.values.toList().forEach { p ->
@@ -131,13 +140,24 @@ object Rtc {
 
                             if (peers[p.uid] === p) {
 
-                                val metrics = mutableListOf("ICE=${p.pc.iceConnectionState()}")
+                                val metrics = mutableListOf("ICE=${p.pc.iceConnectionState()}", p.senderState())
+                                var sent = 0L
+                                var encoded = 0L
+                                var bytes = 0L
                                 for (stat in report.statsMap.values) {
 
                                     val m = stat.members
 
-                                    if (m["kind"] == "video") {
-                                        listOf("framesEncoded","framesSent","framesReceived","framesDecoded",
+                                    if (m["kind"] == "video" || m["mediaType"] == "video") {
+                                        if (stat.type == "outbound-rtp") {
+                                            sent += (m["framesSent"] as? Number)?.toLong() ?: 0
+                                            encoded += (m["framesEncoded"] as? Number)?.toLong() ?: 0
+                                            bytes += (m["bytesSent"] as? Number)?.toLong() ?: 0
+                                            report.statsMap[m["codecId"] as? String]?.members?.get("mimeType")?.let {
+                                                metrics.add("codec=$it")
+                                            }
+                                        }
+                                        listOf("frameWidth","frameHeight","encoderImplementation","framesEncoded","framesSent","framesReceived","framesDecoded",
                                             "bytesSent","bytesReceived","packetsLost","framesPerSecond").forEach { key ->
                                             m[key]?.let { metrics.add("$key=$it") }
                                         }
@@ -173,6 +193,7 @@ object Rtc {
                                     }
                                 }
                                 p.stats = metrics.joinToString(" ")
+                                p.updateProgress(sent, encoded, bytes)
                             }
                         }
                     }
@@ -185,9 +206,27 @@ object Rtc {
                     }
                 }
                 val captured = cap?.numCapturedFrames ?: 0L
-                if (captured > 0) local.value = video
-                diagnostics.value = "framesCaptured=$captured" + peers.values.joinToString("") {
-                    "\n${memberNames.value[it.uid] ?: it.uid} • ${it.stats}"
+                val source = sourceFrames.get()
+                if (cap != null && source > 0) local.value = video
+                val now = android.os.SystemClock.elapsedRealtime()
+                val capture = "framesCaptured=$captured sourceFrames=$source"
+                val stage = when {
+                    cap == null -> captureError
+                    captured == 0L -> "Aguardando a projeção do Android"
+                    source == 0L -> "Aguardando quadros na faixa local"
+                    peers.isEmpty() -> "Prévia local sem destinatários"
+                    else -> "${peers.values.count { it.sending(now) }}/${peers.size} destinos com envio recente"
+                }
+                transmission.value = stage
+                diagnostics.value = "$stage\n$capture" + peers.values.joinToString("") {
+                    "\n${memberNames.value[it.uid] ?: "Jogador"} • ${it.stats}"
+                }
+                if (cap != null && now - lastLog >= 3000) {
+                    lastLog = now
+                    android.util.Log.i("LineVozRTC", "$capture elapsedMs=${now-captureStarted}")
+                    peers.values.forEachIndexed { i, peer ->
+                        android.util.Log.i("LineVozRTC", "peer=$i ${peer.stats}")
+                    }
                 }
                 speaking.value = voiceAt.filterValues {
                     System.currentTimeMillis() - it < 500
@@ -230,8 +269,10 @@ object Rtc {
 
                             val member = a.getJSONObject(it)
 
-                            member.getString("uid") to
-                                member.optString("nome")
+                            member.getString("uid") to (
+                                listOf("nome","displayName","name").map { key -> member.optString(key).trim() }
+                                    .firstOrNull { it.isNotEmpty() && it != "null" && '@' !in it }
+                                    ?: "Jogador ${it + 1}")
                         }
 
                     members.value =
@@ -362,8 +403,9 @@ object Rtc {
         rate: Int
     ) {
 
-        stopShare()
-
+        if (cap != null) stopShare()
+        captureError = ""
+        prepareVideo()
         maxHeight = height
         fps = rate
 
@@ -383,10 +425,11 @@ object Rtc {
             manager.defaultDisplay.getRealMetrics(metrics)
         }
 
-        val scale = minOf(
-            1f,
-            (if (peers.size >= 3) minOf(720, maxHeight) else maxHeight).toFloat() /
-                minOf(metrics.widthPixels, metrics.heightPixels)
+        // Keep tall phones inside the encoder's landscape or portrait envelope.
+        val limit = if (peers.size >= 3) minOf(720, maxHeight) else maxHeight
+        val scale = minOf(1f,
+            limit.toFloat() / minOf(metrics.widthPixels, metrics.heightPixels),
+            limit * 16f / 9f / maxOf(metrics.widthPixels, metrics.heightPixels)
         )
 
         val width =
@@ -401,12 +444,25 @@ object Rtc {
     fun resizeCapture() {
         val capture = cap ?: return
         val (w, h) = captureSize()
-        runCatching { capture.changeCaptureFormat(w, h, fps) }
+        runCatching {
+            vsrc?.adaptOutputFormat(w, h, fps)
+            capture.changeCaptureFormat(w, h, fps)
+        }
             .onFailure { status.value = "Não foi possível ajustar a orientação" }
     }
 
-    private fun setupCapture(data: Intent, width: Int, screenHeight: Int, rate: Int) {
+    private fun prepareVideo() {
+        if (video != null) return
         vsrc = factory.createVideoSource(true)
+        video = factory.createVideoTrack("screen", vsrc).apply { addSink(sourceProbe) }
+    }
+
+    fun reportCaptureError(error: Exception) {
+        captureError = "Falha na captura • ${error.javaClass.simpleName}"
+        android.util.Log.e("LineVozRTC", captureError)
+    }
+
+    private fun setupCapture(data: Intent, width: Int, screenHeight: Int, rate: Int) {
 
         helper = SurfaceTextureHelper.create(
             "capture",
@@ -440,15 +496,15 @@ object Rtc {
             vsrc!!.capturerObserver
         )
 
+        captureStarted = android.os.SystemClock.elapsedRealtime()
+        sourceFrames.set(0)
+        peers.values.forEach { it.bindVideo() }
+        android.util.Log.i("LineVozRTC", "projection ${width}x$screenHeight fps=$rate")
+        // ScreenCapturerAndroid ignores the rate argument. Limit frames at the source too.
+        vsrc!!.adaptOutputFormat(width, screenHeight, rate)
         cap!!.startCapture(width, screenHeight, rate)
 
-        video = factory.createVideoTrack("screen", vsrc)
-
         sharing.value = true
-
-        peers.values.forEach {
-            it.attach()
-        }
     }
 
     fun stopShare() {
@@ -468,6 +524,9 @@ object Rtc {
 
         video?.let { Clip.stop(it) }
         local.value = null
+        video?.removeSink(sourceProbe)
+        sourceFrames.set(0)
+        transmission.value = ""
         video?.dispose()
         video = null
 
@@ -512,6 +571,7 @@ object Rtc {
         asrc = null
 
         connection.value = emptyMap()
+        captureError = ""
         diagnostics.value = ""
         videos.value = emptyMap()
         members.value = emptyList()
@@ -659,9 +719,8 @@ object Rtc {
                     MediaStreamTrack.MediaType.MEDIA_TYPE_AUDIO
                 )
 
-                pc.addTransceiver(
-                    MediaStreamTrack.MediaType.MEDIA_TYPE_VIDEO
-                )
+                prepareVideo()
+                pc.addTransceiver(requireNotNull(video))
 
                 control(pc.createDataChannel("linevoz-view", DataChannel.Init()))
                 attach()
@@ -700,13 +759,42 @@ object Rtc {
                             received[uid] = it
                             publishVideos()
                         }
-                        if (!t.sender.setTrack(video, false)) status.value = "Falha ao associar vídeo"
-
-                        quality()
+                        prepareVideo()
+                        bindVideo()
                     }
                     else -> Unit
                 }
             }
+        }
+
+        private var lastSent = 0L
+        private var lastEncoded = 0L
+        private var lastBytes = 0L
+        private var advancedAt = 0L
+
+        fun updateProgress(sent: Long, encoded: Long, bytes: Long) {
+            if (cap != null && bytes > lastBytes && (sent > lastSent || encoded > lastEncoded))
+                advancedAt = android.os.SystemClock.elapsedRealtime()
+            lastSent = sent
+            lastEncoded = encoded
+            lastBytes = bytes
+        }
+
+        fun sending(now: Long) = advancedAt >= captureStarted && now - advancedAt < 5000 && connected
+
+        fun senderState(): String {
+            val t = channels?.firstOrNull { it.mediaType == MediaStreamTrack.MediaType.MEDIA_TYPE_VIDEO }
+            return "SDP=${t?.currentDirection ?: "pendente"} track=${v?.track()?.enabled() == true}"
+        }
+
+        fun bindVideo() {
+            val sender = v ?: return
+            if (sender.track() !== video && !sender.setTrack(video, false)) {
+                status.value = "Falha ao associar vídeo"
+                android.util.Log.e("LineVozRTC", "setTrack failed")
+                return
+            }
+            quality()
         }
 
         fun quality() {
