@@ -4,6 +4,9 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+val revision = providers.environmentVariable("GITHUB_SHA").orNull
+    ?.takeIf { it.matches(Regex("[0-9a-f]{40}")) }?.take(12)
+
 android {
     namespace = "com.linevoz.com"
     compileSdk = 34
@@ -12,8 +15,8 @@ android {
         applicationId = "com.linevoz.com"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1.0" + (revision?.let { "-$it" } ?: "")
     }
 
     compileOptions {

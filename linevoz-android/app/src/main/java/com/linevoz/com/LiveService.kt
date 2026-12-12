@@ -10,15 +10,25 @@ import kotlinx.coroutines.launch
 
 /** Serviço em primeiro plano: mantém voz (microfone) e captura de tela (MediaProjection) vivas fora do app. */
 class LiveService : Service() {
+  override fun onConfigurationChanged(config: android.content.res.Configuration) {
+    super.onConfigurationChanged(config)
+    Rtc.resizeCapture()
+  }
+
   override fun onBind(i: Intent?): IBinder? = null
   override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
     if (i?.action == "stop") { Rtc.stopShare(); stopSelf(); return START_NOT_STICKY }
     val share = i?.hasExtra("projection") == true
+    if (Api.session.isBlank()) {
+      stopSelf(id)
+      return START_NOT_STICKY
+    }
+    if (share && i?.getStringExtra("room") != Api.session) return START_NOT_STICKY
     val nm = getSystemService(NotificationManager::class.java)
     nm.createNotificationChannel(NotificationChannel("live", "Sala ao vivo", NotificationManager.IMPORTANCE_LOW))
-    val pi = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+    val pi = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
     val n = NotificationCompat.Builder(this, "live").setSmallIcon(android.R.drawable.ic_btn_speak_now).setOngoing(true).setContentIntent(pi)
-      .setContentTitle(if (share) "LineVoz: tela sendo compartilhada" else "LineVoz: sala de voz ativa").setContentText("Toque para voltar").build()
+      .setContentTitle("LineVoz: sala de voz ativa").setContentText("Toque para voltar").build()
     var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
     if (share) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
     if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, type) else startForeground(1, n)

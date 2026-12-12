@@ -25,7 +25,7 @@ import kotlinx.coroutines.delay
  val focus=remember{FocusRequester()}; val keyboard=LocalSoftwareKeyboardController.current
  var handled by remember{mutableStateOf(failed)}; var reveal by remember{mutableStateOf(false)}
  val shake=remember{Animatable(0f)}
- LaunchedEffect(failed,busy){if(!busy && failed>handled){handled=failed;onChange("");reveal=false;for(x in listOf(-5f,5f,-3f,3f,0f))shake.animateTo(x,tween(45));focus.requestFocus();keyboard?.show()}}
+ LaunchedEffect(failed,busy){if(!busy && failed>handled){handled=failed;reveal=false;for(x in listOf(-5f,5f,-3f,3f,0f))shake.animateTo(x,tween(45));focus.requestFocus();keyboard?.show()}}
  Column(Modifier.widthIn(max=320.dp).fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)){
  Text("Acesso privado",style=MaterialTheme.typography.headlineSmall)
  OutlinedTextField(value=value,onValueChange={onChange(it.filter{c->c in '0'..'9'}.take(4))},modifier=Modifier.fillMaxWidth().offset(x=shake.value.dp).focusRequester(focus),enabled=!busy,singleLine=true,label={Text("PIN da sala")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.NumberPassword),visualTransformation=if(reveal)VisualTransformation.None else PasswordVisualTransformation(),shape=RoundedCornerShape(12.dp))

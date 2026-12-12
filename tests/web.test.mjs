@@ -13,12 +13,12 @@ function setup() {
   Object.assign(state, {
     navigator:{mediaDevices:{getUserMedia:capture,getDisplayMedia:capture}},
     auth:{currentUser:{getIdToken:async()=>'test'}},
-    AbortSignal, $:()=>({value:"1080"}), bind:(name,fn)=>handlers[name]=fn,
+    setTimeout, clearTimeout, AbortSignal, $:()=>({value:"1080"}), bind:(name,fn)=>handlers[name]=fn,
     fetch:async()=>{state.requests++;return new Response('Forbidden',{status:403})}
   });
   const section = (a,b)=>code.slice(code.indexOf(a),code.indexOf(b,code.indexOf(a)));
-  vm.runInNewContext(section('async function api(', 'function bind(')
-    +section('async function openMic(', "bind('mic',")
+  vm.runInNewContext(section('let operations=', 'function bind(')
+    +section('async function openMic(', 'function talk(')
     +section("bind('share',","bind('record',"),state);
   return {state,handlers};
 }

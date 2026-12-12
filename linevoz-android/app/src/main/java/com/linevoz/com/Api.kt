@@ -8,14 +8,23 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 class ApiError(val status:Int,message:String):Exception(message)
 object Api {
+ val calls = java.util.concurrent.atomic.AtomicLong()
+ private var day = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
  @Volatile var session = ""
  suspend fun call(action:String, data:JSONObject=JSONObject()):JSONObject {
-  val token=FirebaseAuth.getInstance().currentUser?.getIdToken(false)?.await()?.token ?: error("Entre com Google")
+  val room = session
+  val token = kotlinx.coroutines.withTimeoutOrNull(15000) { FirebaseAuth.getInstance().currentUser?.getIdToken(false)?.await()?.token } ?: error("Entre com Google")
   return withContext(Dispatchers.IO) {
+   check(room == session) { "Sessão alterada" }
+   synchronized(calls) {
+    val now = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+    if (now != day) { day = now; calls.set(0) }
+    calls.incrementAndGet()
+   }
    val c=URL("https://black-forest-bda5linevoz-api.junhodorval.workers.dev/api").openConnection() as HttpsURLConnection
    try { c.requestMethod="POST"; c.connectTimeout=15000; c.readTimeout=15000; c.doOutput=true
     c.setRequestProperty("Authorization","Bearer $token"); c.setRequestProperty("Content-Type","application/json")
-    val payload=JSONObject(data.toString()).put("action",action).put("session",session); c.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+    val payload=JSONObject(data.toString()).put("action",action).put("session",room); c.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
     val status = c.responseCode
     val success = status in 200..299
     val stream = if (success) c.inputStream else c.errorStream

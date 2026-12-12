@@ -1,6 +1,10 @@
 package com.linevoz.com
 
 import android.Manifest
+import androidx.activity.compose.BackHandler
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
@@ -136,7 +140,8 @@ class MainActivity : ComponentActivity() {
 
         var height by remember { mutableStateOf(720) }
         var fps by remember { mutableStateOf(30) }
-        var mic by remember { mutableStateOf(true) }
+        var mic by remember { mutableStateOf(Rtc.micEnabled()) }
+        var pushToTalk by remember { mutableStateOf(false) }
         var options by remember { mutableStateOf(false) }
 
         var focus by remember {
@@ -156,6 +161,40 @@ class MainActivity : ComponentActivity() {
         val speaking by Rtc.speaking.collectAsState()
 
         val compact = videos.isNotEmpty() || sharing
+        val muted by Rtc.muted.collectAsState()
+        val local by Rtc.local.collectAsState()
+        val recording by Clip.active.collectAsState()
+        val clipMessage by Clip.message.collectAsState()
+        var cinema by remember { mutableStateOf(false) }
+        var retry by remember { mutableStateOf(0) }
+        var checkFailed by remember { mutableStateOf(false) }
+        val selectedTrack = videos[focus] ?: local ?: videos.values.firstOrNull()
+        val saveClip = rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("video/mp4")
+        ) { uri ->
+            val track = Clip.pending
+            Clip.pending = null
+            if (uri != null && track != null && (track === local || track in videos.values)) {
+                Clip.start(applicationContext, uri, track)
+            }
+        }
+        BackHandler(cinema || focus != null) {
+            if (cinema) cinema = false else focus = null
+        }
+        DisposableEffect(cinema) {
+            val bars = WindowCompat.getInsetsController(window, window.decorView)
+            if (cinema) {
+                bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                bars.hide(WindowInsetsCompat.Type.systemBars())
+            }
+            onDispose { bars.show(WindowInsetsCompat.Type.systemBars()) }
+        }
+        if (cinema && videos[focus] != null) {
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                VideoSurface(videos.getValue(focus!!))
+                Box(Modifier.fillMaxSize().clickable { cinema = false })
+            }
+        }
 
         fun resetRoom() {
             Rtc.leave()
@@ -175,10 +214,12 @@ class MainActivity : ComponentActivity() {
             pass = ""
             focus = null
             options = false
+            pushToTalk = false
             mic = true
         }
 
-        LaunchedEffect(user?.uid) {
+        LaunchedEffect(user?.uid, retry) {
+            checkFailed = false
             owner = false
             bootstrap = false
             admin = false
@@ -189,22 +230,25 @@ class MainActivity : ComponentActivity() {
                     owner = r.optBoolean("isOwner")
                     bootstrap = r.optBoolean("canBootstrap")
                 } catch (e: Exception) {
+                    checkFailed = true
                     msg = e.message ?: "Falha ao verificar conta"
                 }
             }
         }
 
-        LaunchedEffect(compact, touch, options, admin) {
+        LaunchedEffect(compact, touch, options, admin, pushToTalk, recording) {
             visible = true
 
-            if (compact && !options && !admin) {
+            if (compact && !options && !admin && !pushToTalk && !recording) {
                 delay(3000)
                 visible = false
             }
         }
 
+        LaunchedEffect(focus) { Rtc.select(focus) }
         LaunchedEffect(videos.keys) {
             if (focus !in videos.keys) {
+                cinema = false
                 focus = null
             }
         }
@@ -278,8 +322,12 @@ class MainActivity : ComponentActivity() {
             if (result.resultCode == RESULT_OK && data != null && joined) {
 
                 scope.launch {
+                    val session = Api.session
+                    var authorized = false
                     try {
                         Api.call("requestShare")
+                        authorized = true
+                        if (!joined || Api.session != session) return@launch
 
                         ContextCompat.startForegroundService(
                             this@MainActivity,
@@ -288,6 +336,7 @@ class MainActivity : ComponentActivity() {
                                 LiveService::class.java
                             )
                                 .putExtra("projection", data)
+                                .putExtra("room", session)
                                 .putExtra("height", height)
                                 .putExtra("fps", fps)
                         )
@@ -298,7 +347,7 @@ class MainActivity : ComponentActivity() {
 
                         msg = e.message ?: "Falha na captura"
 
-                        runCatching {
+                        if (authorized && session == Api.session) runCatching {
                             Api.call("stopShare")
                         }
 
@@ -313,9 +362,11 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        if (!cinema) Box(Modifier.fillMaxSize().imePadding()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(bottom = if (joined) 64.dp else 0.dp)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -326,6 +377,9 @@ class MainActivity : ComponentActivity() {
             }
         ) {
 
+            if (checkFailed && user != null) {
+                TextButton(onClick = { retry++ }) { Text("Verificar conta") }
+            }
             if (!compact || visible || !joined) {
 
                 Row(
@@ -344,7 +398,8 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                if (
+            }
+            if (
                     (owner || bootstrap) &&
                     !verifying &&
                     !entry
@@ -355,7 +410,6 @@ class MainActivity : ComponentActivity() {
                         Text("Central ADM")
                     }
                 }
-            }
 
             if (entry) {
 
@@ -446,6 +500,8 @@ class MainActivity : ComponentActivity() {
                                         r.getString("session")
 
                                     serverJoined = true
+                                    if (r.has("isOwner")) owner = r.optBoolean("isOwner")
+                                    check(Api.session.isNotBlank())
 
                                     val expires =
                                         r.getLong("endsAtMs")
@@ -548,49 +604,42 @@ class MainActivity : ComponentActivity() {
 
                 if (videos.isNotEmpty()) {
 
-                    val selected = videos.filterKeys {
-                        focus == null || it == focus
-                    }
-
-                    selected.forEach { (uid, track) ->
-
-                        key(uid, track) {
-
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .aspectRatio(16f / 9f)
-                                    .background(Color.Black)
-                            ) {
-
-                                VideoSurface(track)
-
-                                Box(
-                                    Modifier
-                                        .fillMaxSize()
-                                        .pointerInput(uid) {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val columns = if (maxWidth > 600.dp) 3 else 2
+                        val width = maxWidth
+                        val others = videos.keys.sorted().filter { it != focus }
+                        val count = if (focus == null) columns else 3
+                        val cell = (width - 6.dp * (count-1)) / count
+                        val rowHeight = cell * 9 / 16
+                        val rows = (others.size + count - 1) / count
+                        val total = if (videos.size == 1) width * 9 / 16 else
+                            (if (focus != null) width * 9 / 16 + 6.dp else 0.dp) +
+                            (rowHeight + 6.dp) * rows - 6.dp
+                        Box(Modifier.fillMaxWidth().height(total)) {
+                            videos.entries.sortedBy { it.key }.forEach { (uid, track) ->
+                                key(uid, track) {
+                                    val large = uid == focus || videos.size == 1
+                                    val pos = others.indexOf(uid)
+                                    val top = if (large) 0.dp else
+                                        (if (focus != null) width * 9 / 16 + 6.dp else 0.dp) +
+                                            (rowHeight + 6.dp) * (pos / count)
+                                    Box(Modifier.offset(if (large) 0.dp else (cell+6.dp)*(pos%count), top)
+                                        .width(if (large) width else cell).aspectRatio(16f/9f)
+                                        .background(Color.Black)) {
+                                        VideoSurface(track)
+                                        Text(names[uid] ?: uid, color = crystal, maxLines = 1,
+                                            modifier = Modifier.background(Color(0x99000000)).padding(3.dp))
+                                        Box(Modifier.fillMaxSize().pointerInput(uid, focus) {
                                             detectTapGestures(
-                                                onTap = {
-                                                    touch++
-                                                    visible = true
-                                                },
-                                                onDoubleTap = {
-                                                    focus =
-                                                        if (focus == uid) {
-                                                            null
-                                                        } else {
-                                                            uid
-                                                        }
-
-                                                    touch++
-                                                }
+                                                onTap = { focus = if (focus == uid) null else uid; touch++ },
+                                                onDoubleTap = { focus = uid; cinema = true }
                                             )
-                                        }
-                                )
+                                        })
+                                    }
+                                }
                             }
                         }
                     }
-
                 } else if (sharing) {
 
                     Box(
@@ -604,7 +653,7 @@ class MainActivity : ComponentActivity() {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            "Transmitindo sua tela",
+                            "Captura local ativa",
                             color = orange
                         )
                     }
@@ -641,7 +690,8 @@ class MainActivity : ComponentActivity() {
                                             Column(
                                                 modifier = Modifier
                                                     .weight(1f)
-                                                    .height(112.dp)
+                                                    .clickable(enabled = uid != user?.uid) { Rtc.toggleVoice(uid) }
+                                            .height(112.dp)
                                                     .background(
                                                         Color(0x0FFFFFFF),
                                                         RoundedCornerShape(16.dp)
@@ -684,7 +734,7 @@ class MainActivity : ComponentActivity() {
                                                 )
 
                                                 Text(
-                                                    name,
+                                                    if (uid in muted) "Mudo • $name" else name,
                                                     color =
                                                         if (active) cyan
                                                         else crystal,
@@ -705,8 +755,37 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
+                    if (clipMessage.isNotEmpty()) Text(clipMessage)
                     if (options) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Segurar para falar")
+                            Switch(checked = pushToTalk, onCheckedChange = {
+                                pushToTalk = it
+                                mic = false
+                                Rtc.mic(false)
+                            })
+                        }
+                        OutlinedButton(onClick = {
+                            if (recording) Clip.stop() else {
+                                Clip.pending = selectedTrack
+                                saveClip.launch("LineVoz-${System.currentTimeMillis()}.mp4")
+                            }
+                        }, enabled = recording || selectedTrack != null) {
+                            Text(if (recording) "Parar gravação" else "Gravar vídeo • ${names[focus] ?: if (local != null) "Minha tela" else names[videos.keys.firstOrNull()]}")
+                        }
+                        if (videos.isNotEmpty()) OutlinedButton(onClick = {
+                            focus = focus ?: videos.keys.first()
+                            cinema = true
+                        }) { Text("Tela cheia") }
 
+                        names.filterKeys { it != user?.uid }.forEach { (uid, name) ->
+                            var level by remember(uid) { mutableStateOf(1f) }
+                            Text("Volume • $name ${(level * 100).toInt()}%")
+                            Slider(value = level, onValueChange = {
+                                level = it
+                                Rtc.volume(uid, it)
+                            }, modifier = Modifier.widthIn(max = 280.dp))
+                        }
                         Text(
                             "Qualidade: ${height}p / $fps FPS"
                         )
@@ -730,6 +809,24 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
+                }
+            }
+
+            if (msg.isNotBlank()) {
+
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    msg,
+                    color = Color(0xFFFF9999),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+
+        if (joined) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            .background(dark).padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+                if (visible || !compact) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement =
@@ -739,7 +836,22 @@ class MainActivity : ComponentActivity() {
                             )
                     ) {
 
-                        Dock(
+                        if (pushToTalk) {
+                            Box(Modifier.size(44.dp).background(Color(0x18FFFFFF), CircleShape)
+                                .pointerInput(Unit) {
+                                    detectTapGestures(onPress = {
+                                        mic = true
+                                        Rtc.mic(true)
+                                        try { tryAwaitRelease() } finally {
+                                            mic = false
+                                            Rtc.mic(false)
+                                        }
+                                    })
+                                }, contentAlignment = Alignment.Center) {
+                                Text("Falar", color = if (mic) cyan else crystal,
+                                    style = MaterialTheme.typography.labelSmall)
+                            }
+                        } else Dock(
                             if (mic) "Mic" else "Mudo",
                             mic
                         ) {
@@ -797,7 +909,11 @@ class MainActivity : ComponentActivity() {
                             touch++
                         }
 
-                        Dock("Opções", options) {
+                        Dock(if (recording) "REC" else "Opções", options, danger = recording) {
+                            if (recording) {
+                                Clip.stop()
+                                return@Dock
+                            }
                             options = !options
                             touch++
                         }
@@ -859,18 +975,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            if (msg.isNotBlank()) {
-
-                Spacer(Modifier.height(8.dp))
-
-                Text(
-                    msg,
-                    color = Color(0xFFFF9999),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
         }
-
         if (admin && (owner || bootstrap)) {
 
             AdminPanel(
@@ -906,7 +1011,7 @@ class MainActivity : ComponentActivity() {
             onDispose {
 
                 renderer?.let {
-                    track.removeSink(it)
+                    runCatching { track.removeSink(it) }
                     it.release()
                 }
             }

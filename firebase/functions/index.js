@@ -136,7 +136,9 @@ exports.ownerStatus = onCall(opts, async req => {
   const d = await db.doc('config/owner').get();
 
   return {
-    isOwner: d.data()?.uid === a.uid
+    isOwner: d.data()?.uid === a.uid,
+    canBootstrap: !d.exists && !!OWNER_EMAIL && email(a) === OWNER_EMAIL,
+    locked: d.data()?.uid === a.uid && !!(await room()).locked
   };
 });
 
@@ -144,10 +146,10 @@ exports.setRoomPassword = onCall(opts, async req => {
   const a = await owner(req);
   const pw = String(req.data?.password || '');
 
-  if (pw.length < 8 || pw.length > 128) {
+  if (!/^\d{4}$/.test(pw) && (pw.length < 8 || pw.length > 128)) {
     throw new HttpsError(
       'invalid-argument',
-      'Use uma senha de 8 a 128 caracteres.'
+      'Use quatro dígitos ou uma senha de 8 a 128 caracteres.'
     );
   }
 
@@ -191,7 +193,7 @@ async function endSessionDoc(ref) {
   await ref.update({
     active: false,
     fim: FV.serverTimestamp(),
-    sharerUid: null
+    sharers: []
   });
 
   const m = await ref.collection('members').get();
@@ -212,7 +214,7 @@ exports.joinRoom = onCall(opts, async req => {
   const mail = email(a);
   const pw = String(req.data?.password || '');
 
-  if (pw.length < 8 || pw.length > 128) {
+  if (!/^\d{4}$/.test(pw) && (pw.length < 8 || pw.length > 128)) {
     throw new HttpsError(
       'invalid-argument',
       'Senha inválida.'
@@ -388,7 +390,7 @@ exports.joinRoom = onCall(opts, async req => {
     if (oldSession) {
       t.update(oldSession, {
         active: false,
-        sharerUid: null,
+        sharers: [],
         fim: FV.serverTimestamp()
       });
     }
@@ -400,7 +402,7 @@ exports.joinRoom = onCall(opts, async req => {
         endsAt: TS.fromMillis(
           Date.now() + duration * 60000
         ),
-        sharerUid: null,
+        sharers: [],
         maxMinutes: duration
       };
 
@@ -454,11 +456,7 @@ exports.leaveRoom = onCall(opts, async req => {
     t.delete(sref.collection('members').doc(a.uid));
     t.delete(ac.ref);
 
-    if (s.exists && s.data().sharerUid === a.uid) {
-      t.update(sref, {
-        sharerUid: null
-      });
-    }
+    if (s.exists) t.update(sref, { sharers: FV.arrayRemove(a.uid) });
   });
 
   return { ok: true };
@@ -521,16 +519,9 @@ exports.requestShare = onCall(opts, async req => {
       );
     }
 
-    if (s.sharerUid && s.sharerUid !== a.uid) {
-      throw new HttpsError(
-        'already-exists',
-        'Outra pessoa está compartilhando.'
-      );
-    }
-
-    t.update(sref, {
-      sharerUid: a.uid
-    });
+    if (member.data().sharing === true) return;
+    t.update(member.ref, { sharing: true });
+    t.update(sref, { sharers: FV.arrayUnion(a.uid) });
   });
 
   return { ok: true };
@@ -549,11 +540,9 @@ exports.stopShare = onCall(opts, async req => {
   await db.runTransaction(async t => {
     const s = await t.get(sref);
 
-    if (s.exists && s.data().sharerUid === a.uid) {
-      t.update(sref, {
-        sharerUid: null
-      });
-    }
+    const member = await t.get(sref.collection('members').doc(a.uid));
+    if (member.exists) t.update(member.ref, { sharing: false });
+    if (s.exists) t.update(sref, { sharers: FV.arrayRemove(a.uid) });
   });
 
   return { ok: true };
@@ -621,8 +610,8 @@ exports.kick = onCall(opts, async req => {
       t.delete(ref.collection('members').doc(uid));
       t.delete(ac.ref);
 
-      if (s.exists && s.data().sharerUid === uid) {
-        t.update(ref, { sharerUid: null });
+      if (s.exists) {
+        t.update(ref, { sharers: FV.arrayRemove(uid) });
       }
     });
   }

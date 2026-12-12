@@ -193,8 +193,19 @@ fun AdminPanel(
                     )
 
                     Text(
-                        "${members.length()}/8 conectados"
+                        "${members.length()}/8 conectados • ${Api.calls.get()} operações locais"
                     )
+
+                    val daily = members.length() * 2160
+                    val alert = when {
+                        Api.calls.get() >= 95000 -> "Proteção"
+                        Api.calls.get() >= 85000 -> "Reduzir operações"
+                        Api.calls.get() >= 70000 -> "Atenção"
+                        Api.calls.get() >= 50000 -> "Monitorar"
+                        else -> "Normal"
+                    }
+                    Text("$alert • Estimativa para 3 h de consultas e pulsos: $daily/dia • ${daily * 20}/mês. Exclui sinalização. Não é medição do provedor.",
+                        style = MaterialTheme.typography.bodySmall)
 
                     HorizontalDivider()
 
