@@ -16,7 +16,20 @@ object Api {
    try { c.requestMethod="POST"; c.connectTimeout=15000; c.readTimeout=15000; c.doOutput=true
     c.setRequestProperty("Authorization","Bearer $token"); c.setRequestProperty("Content-Type","application/json")
     val payload=JSONObject(data.toString()).put("action",action).put("session",session); c.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
-    val status=c.responseCode; val j=JSONObject((if(status in 200..299)c.inputStream else c.errorStream).bufferedReader().use{it.readText()}); if(status !in 200..299) throw ApiError(status,j.optString("error","HTTP $status")); j
+    val status = c.responseCode
+    val success = status in 200..299
+    val stream = if (success) c.inputStream else c.errorStream
+    val body = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+    val response = try {
+        JSONObject(body)
+    } catch (_: org.json.JSONException) {
+        null
+    }
+    if (!success) {
+        val message = response?.optString("error")?.takeIf { it.isNotBlank() }
+        throw ApiError(status, message ?: "Erro HTTP $status")
+    }
+    response ?: throw ApiError(status, "Resposta inválida do servidor")
    } finally { c.disconnect() }
   }
  }
