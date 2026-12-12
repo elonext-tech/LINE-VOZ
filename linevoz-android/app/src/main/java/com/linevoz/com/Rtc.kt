@@ -29,6 +29,8 @@ object Rtc {
 
     private var activeShares = emptySet<String>()
     val muted = MutableStateFlow<Set<String>>(emptySet())
+    val connection = MutableStateFlow<Map<String, String>>(emptyMap())
+    val diagnostics = MutableStateFlow("")
     val local = MutableStateFlow<VideoTrack?>(null)
 
     fun toggleVoice(uid: String) {
@@ -129,20 +131,16 @@ object Rtc {
 
                             if (peers[p.uid] === p) {
 
+                                val metrics = mutableListOf("ICE=${p.pc.iceConnectionState()}")
                                 for (stat in report.statsMap.values) {
 
                                     val m = stat.members
 
-                                    if (stat.type == "inbound-rtp" && m["kind"] == "video") {
-                                        val frames = (m["framesDecoded"] as? Number)?.toLong() ?: 0
-                                        if (frames > p.frames) {
-                                            p.lastFrame = System.currentTimeMillis()
-                                            if (!p.hasFrames) {
-                                                p.hasFrames = true
-                                                publishVideos()
-                                            }
+                                    if (m["kind"] == "video") {
+                                        listOf("framesEncoded","framesSent","framesReceived","framesDecoded",
+                                            "bytesSent","bytesReceived","packetsLost","framesPerSecond").forEach { key ->
+                                            m[key]?.let { metrics.add("$key=$it") }
                                         }
-                                        p.frames = frames
                                     }
 
                                     if (stat.type == "candidate-pair" && m["nominated"] == true) {
@@ -174,11 +172,23 @@ object Rtc {
                                         }
                                     }
                                 }
+                                p.stats = metrics.joinToString(" ")
                             }
                         }
                     }
                 }
-
+                connection.value = peers.mapValues { (_, peer) ->
+                    when {
+                        !peer.connected -> "Reconectando"
+                        System.currentTimeMillis() - peer.lastFrame > 15000 -> "Sem quadros"
+                        else -> "Conectado"
+                    }
+                }
+                val captured = cap?.numCapturedFrames ?: 0L
+                if (captured > 0) local.value = video
+                diagnostics.value = "framesCaptured=$captured" + peers.values.joinToString("") {
+                    "\n${memberNames.value[it.uid] ?: it.uid} • ${it.stats}"
+                }
                 speaking.value = voiceAt.filterValues {
                     System.currentTimeMillis() - it < 500
                 }.keys.toSet()
@@ -263,7 +273,10 @@ object Rtc {
                         if (me < other) peers[other]?.connect()
                     }
 
-                    if (oldCount != peers.size) peers.values.forEach { it.quality() }
+                    if (oldCount != peers.size) {
+                        if ((oldCount >= 3) != (peers.size >= 3)) resizeCapture()
+                        peers.values.forEach { it.quality(); it.notifySelection() }
+                    }
                     val signals = r.getJSONArray("signals")
                     val ack = JSONArray()
 
@@ -271,8 +284,7 @@ object Rtc {
 
                         val signal = signals.optJSONObject(i) ?: continue
                         val id = signal.optString("id").takeIf { it.isNotBlank() } ?: continue
-                        ack.put(id)
-                        if (id in seen) continue
+                        if (id in seen) { ack.put(id); continue }
 
                         val peer =
                             peers[signal.optString("from")]
@@ -284,6 +296,7 @@ object Rtc {
                         )
 
                         seen.add(id)
+                        ack.put(id)
                     }
 
                     if (ack.length() > 0) {
@@ -359,11 +372,20 @@ object Rtc {
     }
 
     private fun captureSize(): Pair<Int, Int> {
-        val metrics = app.resources.displayMetrics
+        val metrics = android.util.DisplayMetrics()
+        val manager = app.getSystemService(android.view.WindowManager::class.java)
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val bounds = manager.maximumWindowMetrics.bounds
+            metrics.widthPixels = bounds.width()
+            metrics.heightPixels = bounds.height()
+        } else {
+            @Suppress("DEPRECATION")
+            manager.defaultDisplay.getRealMetrics(metrics)
+        }
 
         val scale = minOf(
             1f,
-            maxHeight.toFloat() /
+            (if (peers.size >= 3) minOf(720, maxHeight) else maxHeight).toFloat() /
                 minOf(metrics.widthPixels, metrics.heightPixels)
         )
 
@@ -422,7 +444,6 @@ object Rtc {
 
         video = factory.createVideoTrack("screen", vsrc)
 
-        local.value = video
         sharing.value = true
 
         peers.values.forEach {
@@ -490,6 +511,8 @@ object Rtc {
         asrc?.dispose()
         asrc = null
 
+        connection.value = emptyMap()
+        diagnostics.value = ""
         videos.value = emptyMap()
         members.value = emptyList()
     }
@@ -498,7 +521,24 @@ object Rtc {
 
         var v: RtpSender? = null
         var remoteAudio: AudioTrack? = null
-        var frames = 0L
+        var stats = ""
+        private var observed: VideoTrack? = null
+        private val probe = object : VideoSink {
+            private var next = 0L
+            override fun onFrame(frame: VideoFrame) {
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (now < next) return
+                next = now + 500
+                scope.launch {
+                    if (peers[uid] !== this@Peer) return@launch
+                    lastFrame = System.currentTimeMillis()
+                    if (!hasFrames) {
+                        hasFrames = true
+                        publishVideos()
+                    }
+                }
+            }
+        }
         var lastFrame = 0L
         var hasFrames = false
         private val created = System.currentTimeMillis()
@@ -509,7 +549,7 @@ object Rtc {
         fun notifySelection() {
             val ch = channel ?: return
             if (ch.state() != DataChannel.State.OPEN) return
-            val mode = if (selected == null || selected == uid) "full" else "thumb"
+            val mode = if ((selected == null && videos.value.size + (if (local.value != null) 1 else 0) < 4) || selected == uid) "full" else "thumb"
             ch.send(DataChannel.Buffer(java.nio.ByteBuffer.wrap(mode.toByteArray()), false))
         }
 
@@ -631,9 +671,10 @@ object Rtc {
         fun attach() {
 
             // getTransceivers() disposes the previous Java wrappers.
-            val cached = channels ?: pc.transceivers.also { channels = it }
+            if (me > uid && !remote) return
+            val cached = channels ?: pc.transceivers.takeIf { it.isNotEmpty() }?.also { channels = it } ?: return
             cached.forEach { t ->
-                t.setDirection(RtpTransceiver.RtpTransceiverDirection.SEND_RECV)
+                if (!t.setDirection(RtpTransceiver.RtpTransceiverDirection.SEND_RECV)) status.value = "Falha na direção de mídia"
 
                 when (t.mediaType) {
 
@@ -650,6 +691,12 @@ object Rtc {
                         v = t.sender
 
                         (t.receiver.track() as? VideoTrack)?.let {
+                            if (observed !== it) {
+                                observed?.removeSink(probe)
+                                observed = it
+                                hasFrames = false
+                                it.addSink(probe)
+                            }
                             received[uid] = it
                             publishVideos()
                         }
@@ -682,9 +729,9 @@ object Rtc {
             parameters.encodings.forEach {
                 it.maxBitrateBps = if (count > 1) minOf(bitrate, 8000000 / count) else bitrate
                 it.maxFramerate = if (thumb) 10 else if (count >= 4) minOf(30, fps) else fps
-                it.scaleResolutionDownBy = maxHeight.toDouble() / resolution
+                it.scaleResolutionDownBy = maxOf(1.0, captureSize().let { size -> minOf(size.first, size.second) }.toDouble() / resolution)
             }
-            if (parameters.encodings.isNotEmpty()) sender.setParameters(parameters)
+            if (parameters.encodings.isNotEmpty() && !sender.setParameters(parameters)) status.value = "Qualidade indisponível"
         }
 
         private fun send(
@@ -716,7 +763,10 @@ object Rtc {
         fun connect() {
             val now = System.currentTimeMillis()
             if (connected || now - lastAttempt < 16000) return
-            if (lastAttempt != 0L) pc.restartIce()
+            if (lastAttempt != 0L) {
+                remote = false
+                pc.restartIce()
+            }
             lastAttempt = now
             create(true)
         }
@@ -770,7 +820,7 @@ object Rtc {
             }
         }
 
-        fun receive(
+        suspend fun receive(
             type: String,
             d: JSONObject
         ) {
@@ -785,7 +835,7 @@ object Rtc {
 
                 if (remote) {
 
-                    pc.addIceCandidate(candidate)
+                    if (!pc.addIceCandidate(candidate)) status.value = "Falha ICE"
 
                 } else {
 
@@ -802,43 +852,32 @@ object Rtc {
             if (lastSdp == sdp) return
             if (type == "answer" && pc.signalingState() != PeerConnection.SignalingState.HAVE_LOCAL_OFFER) return
 
+            // Only acknowledge an SDP after libwebrtc accepts it.
+            val applied = CompletableDeferred<Unit>()
             pc.setRemoteDescription(
-
                 object : Obs() {
-
-                    override fun onSetSuccess() {
-
-                        scope.launch {
-
-                            if (peers[uid] !== this@Peer) return@launch
-                            lastSdp = sdp
-                            remote = true
-
-                            ice.forEach {
-                                pc.addIceCandidate(it)
-                            }
-
-                            ice.clear()
-
-                            attach()
-
-                            if (type == "offer") {
-
-                                create(false)
-                            }
-                        }
+                    override fun onSetSuccess() { applied.complete(Unit) }
+                    override fun onSetFailure(e: String?) {
+                        applied.completeExceptionally(IllegalStateException(e ?: "Erro SDP"))
                     }
                 },
-
-                SessionDescription(
-                    SessionDescription.Type.fromCanonicalForm(type),
-                    d.getString("sdp")
-                )
+                SessionDescription(SessionDescription.Type.fromCanonicalForm(type), sdp)
             )
+            check(withTimeoutOrNull(5000) { applied.await() } != null) { "Tempo esgotado no SDP" }
+            lastSdp = sdp
+            remote = true
+            ice.forEach {
+                if (!pc.addIceCandidate(it)) status.value = "Falha ICE"
+            }
+            ice.clear()
+            attach()
+            if (type == "offer") create(false)
         }
 
         fun close() {
-            received[uid]?.let { Clip.stop(it) }
+            observed?.removeSink(probe)
+            observed?.let { Clip.stop(it) }
+            observed = null
 
             channel?.unregisterObserver()
             channel?.dispose()

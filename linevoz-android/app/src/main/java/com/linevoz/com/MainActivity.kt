@@ -14,6 +14,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.CircleShape
@@ -156,13 +159,16 @@ class MainActivity : ComponentActivity() {
         val sharing by Rtc.sharing.collectAsState()
         val status by Rtc.status.collectAsState()
         val members by Rtc.members.collectAsState()
-        val videos by Rtc.videos.collectAsState()
+        val connection by Rtc.connection.collectAsState()
+        val remoteVideos by Rtc.videos.collectAsState()
         val names by Rtc.memberNames.collectAsState()
         val speaking by Rtc.speaking.collectAsState()
 
-        val compact = videos.isNotEmpty() || sharing
+        val compact = remoteVideos.isNotEmpty() || sharing
         val muted by Rtc.muted.collectAsState()
         val local by Rtc.local.collectAsState()
+        val self = user?.uid
+        val videos = if (local != null && self != null) remoteVideos + (self to local!!) else remoteVideos
         val recording by Clip.active.collectAsState()
         val clipMessage by Clip.message.collectAsState()
         var cinema by remember { mutableStateOf(false) }
@@ -245,7 +251,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        LaunchedEffect(focus) { Rtc.select(focus) }
+        LaunchedEffect(focus, videos.size) { Rtc.select(focus) }
         LaunchedEffect(videos.keys) {
             if (focus !in videos.keys) {
                 cinema = false
@@ -603,17 +609,18 @@ class MainActivity : ComponentActivity() {
                 }
 
                 if (videos.isNotEmpty()) {
+                    Text("${videos.size}/8 transmitindo", color = crystal)
 
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        val columns = if (maxWidth > 600.dp) 3 else 2
+                        val columns = minOf(videos.size, if (maxWidth > 600.dp) 4 else 2)
                         val width = maxWidth
                         val others = videos.keys.sorted().filter { it != focus }
                         val count = if (focus == null) columns else 3
                         val cell = (width - 6.dp * (count-1)) / count
-                        val rowHeight = cell * 9 / 16
+                        val rowHeight = cell * 9 / 16 + 32.dp
                         val rows = (others.size + count - 1) / count
-                        val total = if (videos.size == 1) width * 9 / 16 else
-                            (if (focus != null) width * 9 / 16 + 6.dp else 0.dp) +
+                        val total = if (videos.size == 1) width * 9 / 16 + 32.dp else
+                            (if (focus != null) width * 9 / 16 + 38.dp else 0.dp) +
                             (rowHeight + 6.dp) * rows - 6.dp
                         Box(Modifier.fillMaxWidth().height(total)) {
                             videos.entries.sortedBy { it.key }.forEach { (uid, track) ->
@@ -621,20 +628,30 @@ class MainActivity : ComponentActivity() {
                                     val large = uid == focus || videos.size == 1
                                     val pos = others.indexOf(uid)
                                     val top = if (large) 0.dp else
-                                        (if (focus != null) width * 9 / 16 + 6.dp else 0.dp) +
+                                        (if (focus != null) width * 9 / 16 + 38.dp else 0.dp) +
                                             (rowHeight + 6.dp) * (pos / count)
-                                    Box(Modifier.offset(if (large) 0.dp else (cell+6.dp)*(pos%count), top)
-                                        .width(if (large) width else cell).aspectRatio(16f/9f)
-                                        .background(Color.Black)) {
-                                        VideoSurface(track)
-                                        Text(names[uid] ?: uid, color = crystal, maxLines = 1,
-                                            modifier = Modifier.background(Color(0x99000000)).padding(3.dp))
-                                        Box(Modifier.fillMaxSize().pointerInput(uid, focus) {
-                                            detectTapGestures(
-                                                onTap = { focus = if (focus == uid) null else uid; touch++ },
-                                                onDoubleTap = { focus = uid; cinema = true }
-                                            )
-                                        })
+                                    Column(Modifier.offset(if (large) 0.dp else (cell+6.dp)*(pos%count), top)
+                                        .width(if (large) width else cell).clip(RoundedCornerShape(10.dp))
+                                        .background(Color(0xFF071D26)).border(1.dp, Color(0xFF244552), RoundedCornerShape(10.dp))) {
+                                        Box(Modifier.fillMaxWidth().aspectRatio(16f/9f).background(Color.Black)) {
+                                            VideoSurface(track)
+                                            Box(Modifier.fillMaxSize().pointerInput(uid, focus) {
+                                                detectTapGestures(
+                                                    onTap = { focus = if (focus == uid) null else uid; touch++ },
+                                                    onDoubleTap = { focus = uid; cinema = true }
+                                                )
+                                            })
+                                        }
+                                        Row(Modifier.fillMaxWidth().height(32.dp).clickable { focus = uid; cinema = true }
+                                            .padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            val state = if (uid == self) "Prévia local" else connection[uid] ?: "Conectando"
+                                            Text("● ", color = if (state == "Conectado" || uid == self) orange else Color.Gray,
+                                                modifier = Modifier.semantics { contentDescription = state })
+                                            Text(if (uid == self) "Minha tela" else names[uid] ?: uid,
+                                                color = crystal, maxLines = 1, modifier = Modifier.weight(1f))
+                                            if (uid != self && state != "Conectado") Text(state, color = Color.LightGray, maxLines = 1)
+                                            Text("⛶", color = Color(0xFF00D4FF))
+                                        }
                                     }
                                 }
                             }
@@ -653,7 +670,7 @@ class MainActivity : ComponentActivity() {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            "Captura local ativa",
+                            "Aguardando quadros da captura",
                             color = orange
                         )
                     }
@@ -757,6 +774,7 @@ class MainActivity : ComponentActivity() {
 
                     if (clipMessage.isNotEmpty()) Text(clipMessage)
                     if (options) {
+                        Text(Rtc.diagnostics.collectAsState().value, color = crystal)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Segurar para falar")
                             Switch(checked = pushToTalk, onCheckedChange = {
@@ -888,7 +906,11 @@ class MainActivity : ComponentActivity() {
                                     capture.launch(
                                         getSystemService(
                                             MediaProjectionManager::class.java
-                                        ).createScreenCaptureIntent()
+                                        ).let { manager ->
+                                            if (android.os.Build.VERSION.SDK_INT >= 34)
+                                                manager.createScreenCaptureIntent(android.media.projection.MediaProjectionConfig.createConfigForDefaultDisplay())
+                                            else manager.createScreenCaptureIntent()
+                                        }
                                     )
                                 } catch (e: Exception) {
                                     captureBusy = false
@@ -927,6 +949,8 @@ class MainActivity : ComponentActivity() {
                             if (!leaving) {
 
                                 leaving = true
+                                Rtc.leave()
+                                stopService(Intent(this@MainActivity, LiveService::class.java))
 
                                 scope.launch {
 
@@ -1000,7 +1024,8 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun VideoSurface(track: VideoTrack) {
+    private fun VideoSurface(track: VideoTrack) = key(track) {
+        var rendered by remember { mutableStateOf(false) }
 
         var renderer by remember {
             mutableStateOf<SurfaceViewRenderer?>(null)
@@ -1024,7 +1049,10 @@ class MainActivity : ComponentActivity() {
 
                     init(
                         Rtc.egl.eglBaseContext,
-                        null
+                        object : RendererCommon.RendererEvents {
+                            override fun onFirstFrameRendered() { post { rendered = true } }
+                            override fun onFrameResolutionChanged(w: Int, h: Int, rotation: Int) {}
+                        }
                     )
 
                     setScalingType(
@@ -1038,5 +1066,6 @@ class MainActivity : ComponentActivity() {
             },
             modifier = Modifier.fillMaxSize()
         )
+        if (!rendered) Text("Aguardando imagem…", color = Color.White)
     }
 }

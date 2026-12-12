@@ -29,11 +29,24 @@ class LiveService : Service() {
     val pi = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
     val n = NotificationCompat.Builder(this, "live").setSmallIcon(android.R.drawable.ic_btn_speak_now).setOngoing(true).setContentIntent(pi)
       .setContentTitle("LineVoz: sala de voz ativa").setContentText("Toque para voltar").build()
-    var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+    var type = if (Build.VERSION.SDK_INT >= 30) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
     if (share) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
-    if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, type) else startForeground(1, n)
-    if (share) { @Suppress("DEPRECATION") val data = i?.getParcelableExtra<Intent>("projection")
-      if(data!=null)try{Rtc.startShare(data, i?.getIntExtra("height",720)?:720, i?.getIntExtra("fps",30)?:30)}catch(e:Exception){Rtc.stopShare();Rtc.status.value=e.message?:"Falha na captura"; kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { runCatching{Api.call("stopShare")} }} }
+    try {
+      if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, type) else startForeground(1, n)
+      if (share) {
+        @Suppress("DEPRECATION")
+        val data = requireNotNull(i?.getParcelableExtra<Intent>("projection"))
+        Rtc.startShare(data, i?.getIntExtra("height",720) ?: 720, i?.getIntExtra("fps",30) ?: 30)
+      }
+    } catch (e: Exception) {
+      Rtc.status.value = e.message ?: "Falha no serviço de mídia"
+      if (share) {
+        Rtc.stopShare()
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main.immediate).launch {
+          runCatching { Api.call("stopShare") }
+        }
+      } else stopSelf(id)
+    }
     return START_NOT_STICKY
   }
   override fun onDestroy() { Rtc.stopShare(); super.onDestroy() }

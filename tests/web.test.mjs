@@ -41,3 +41,10 @@ test('preserva status HTTP mesmo sem JSON',async()=>{
   const {state}=setup();
   await assert.rejects(state.api('heartbeat'),{status:403});
 });
+test('navegador sem captura oferece APK e não solicita transmissão',async()=>{
+  const {state,handlers}=setup();
+  delete state.navigator.mediaDevices.getDisplayMedia;
+  await assert.rejects(handlers.share(),/APK/);
+  assert.equal(state.requests,0);
+  assert.equal(state.screen,null);
+});

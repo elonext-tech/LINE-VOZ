@@ -11,7 +11,25 @@
 #room.streaming{position:relative;min-height:calc(100dvh - 32px)}#room.streaming #media{flex:1;align-content:center;min-height:0}#room.streaming #media video{max-height:calc(100dvh - 170px);aspect-ratio:auto}#room.streaming.quiet #dock,#room.streaming.quiet #members,#room.streaming.quiet h2,#room.streaming.quiet #options{display:none!important}#room.streaming.quiet #media video{max-height:calc(100dvh - 40px)}#room.streaming.quiet{cursor:none}#dock button{flex:0 0 52px}#room.streaming #dock button{flex-basis:44px}#room.streaming #members{max-height:72px;overflow:auto}body:has(#room.streaming:not([hidden])) h1,body:has(#room.streaming:not([hidden])) #admin{display:none} @media(max-width:360px){#dock{gap:3px;padding:4px}#room.streaming #dock button{width:44px;height:44px}} 
 
 :root{color-scheme:dark;--surface:#102630;--line:#ffffff18}body{min-height:100dvh}main{width:100%;max-width:1100px;margin:auto;padding:20px}h1{font-size:24px;letter-spacing:-1px;margin:0}header{display:flex;align-items:center;justify-content:space-between;min-height:48px}section{background:linear-gradient(145deg,#203b4866,#102630aa);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px #ffffff12,0 8px 24px #0002}#login,#access{width:min(100%,360px);margin:clamp(24px,15vh,140px) auto;text-align:center;padding:24px}#google,#join{width:100%;height:48px;margin:8px 0;border-radius:12px;background:var(--cyan);font-weight:650}#pin{gap:8px}#pin span{width:52px;height:56px;flex-shrink:1;background:linear-gradient(145deg,#203b48,#102630)}#pin input{cursor:text}#pin:focus-within span.active{outline:1px solid var(--cyan)}button:disabled{opacity:.55;cursor:wait}#clearPin,#logout{background:transparent;color:#bdf6ff}#adminToggle{background:#102630;color:#bdf6ff;margin:0}#admin{max-width:560px;margin:20px auto}#admin input,#admin button{min-height:44px;border-radius:12px}#admin input{width:100%;max-width:100%;margin:6px 0;border:1px solid var(--line)}#admin .actions{display:flex;flex-wrap:wrap;gap:8px}#admin .actions button{flex:1;margin:0}#allowed>div{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#room{min-height:calc(100dvh - 110px);margin:12px 0}#members{margin:auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px}#members>div{min-height:88px;display:grid;place-content:center;text-align:center;border-radius:16px;overflow-wrap:anywhere}#room.streaming #members{display:flex;margin:0}#room.streaming #members>div{min-height:0}#dock button,#room.streaming #dock button{width:44px;height:44px;flex:0 0 44px}#dock{margin-top:auto;gap:8px;flex-wrap:wrap}#room.streaming.quiet #dock{display:flex!important;background:transparent;box-shadow:none;position:absolute;bottom:8px;right:8px;z-index:3}#room.streaming.quiet #dock button{display:none}#room.streaming.quiet #dock #share[data-active=true]{display:grid;background:#102630;color:#ff6500}#room.streaming.quiet #dock:has(#share[data-active=false]){display:none!important}#room.streaming.quiet #members{display:flex!important;position:absolute;top:8px;left:8px;z-index:2;pointer-events:none}#room.streaming.quiet #members>div:not(.speaking){display:none}#room.streaming.quiet{cursor:auto}body:has(#room.streaming:not([hidden])) #admin:not([hidden]){display:block}#status{text-align:center;overflow-wrap:anywhere;color:#bdf6ff}#confirm{margin:24px auto;text-align:center}#confirm svg{width:72px;height:72px;display:block;margin:0 auto 12px}#confirm strong{font-size:20px}#scan{position:absolute;top:0;bottom:0;width:2px;background:#bdf6ff;opacity:0;pointer-events:none}@media(max-width:420px){main{padding:12px}#dock{gap:5px;padding:6px}#login,#access{padding:16px}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style><main><header><h1>Line<span style="color:#ff6500">Voz</span></h1><button id="adminToggle" hidden>ADM</button></header><section id="login"><button id="google">Entrar com Google</button></section><section id="access" hidden><p id="account"></p><button id="bootstrap" hidden>Ativar proprietário</button><h2>Acesso privado</h2><div id="pin"><span></span><span></span><span></span><span></span><input id="password" type="password" inputmode="numeric" maxlength="4" aria-label="Senha da sala de quatro números" autocomplete="off"><i id="scan"></i></div><div id="spin" hidden aria-label="Verificando"><i></i><i></i><i></i><i></i></div><button id="join">Entrar na sala</button><button id="clearPin">Limpar PIN</button><button id="logout">Sair</button></section><section id="confirm" hidden><svg viewBox="0 0 80 80"><g fill="#258ba5" stroke="#bdf6ff" stroke-width=".5"><path d="M40 7 37 34 10 40 22 20Z"/><path d="M40 7 58 20 70 40 43 34Z"/><path d="M10 40 37 46 40 73 22 60Z"/><path d="M70 40 58 60 40 73 43 46Z"/></g><path fill="#ff6500" d="M40 34 46 40 40 46 34 40Z"/></svg><strong>Equipe pronta</strong><p>Acesso autorizado</p></section><section id="admin" hidden><h2>Administração</h2><small id="usage"></small><input id="newpass" type="password" placeholder="Nova senha (4 números)" inputmode="numeric" maxlength="4"><button id="save">Definir senha</button><input id="email" type="email" placeholder="Google do jogador"><input id="name" placeholder="Nome"><button id="authorize">Autorizar</button><button id="list">Atualizar lista</button><button id="lock">Bloquear</button><button id="unlock">Desbloquear</button><button id="endAll">Encerrar sessão de todos</button><div id="allowed"></div><h3>Conectados</h3><div id="online"></div></section><section id="room" hidden><h2>Sala <small id="count"></small></h2><div id="members"></div><div id="media"></div><div id="dock"><button id="mic">Microfone</button><button id="share">Transmitir tela</button><button id="record">Gravar tela</button><button id="focus">Expandir</button><button id="more">Ajustes</button><button id="leave">Desconectar</button></div><div id="options" hidden><label><input type="checkbox" id="ptt">Segure espaço para falar</label> <label>Qualidade <select id="quality"><option value="480">480p30</option><option value="720">720p60</option><option value="1080" selected>1080p60</option><option value="1440">1440p60</option><option value="2160">Nitro 4K60</option></select></label><small id="latency"></small> <small id="stats"></small></div></section><p id="status" role="status"></p></main><script type="module">
+#liveCount{order:-2;text-align:right;color:#c8d7dd}
+#room.streaming #media{--cols:2;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-content:start;gap:10px}
+#room.streaming #media[data-count="1"]{--cols:1}
+@media(min-width:760px) and (orientation:landscape){
+ #room.streaming #media:is([data-count="3"],[data-count="5"],[data-count="6"]){--cols:3}
+ #room.streaming #media:is([data-count="7"],[data-count="8"]){--cols:4}
+}
+#media .tile{background:#071d26;border:1px solid #244552;border-radius:12px;overflow:hidden;min-width:0;align-self:start}
+#room.streaming #media .tile video:not(:fullscreen){display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:64dvh;object-fit:contain;background:black;cursor:pointer}
+#media .tile.waiting button:before{background:#94a3b8}
+#media .tile button{display:flex;align-items:center;width:100%;padding:8px 10px;background:none;color:white;font:14px system-ui;border:0;gap:6px}
+.tile button span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.tile button:before{content:"";border-radius:50%;background:var(--orange);width:8px;height:8px;flex:none}
+.tile button:after{content:"⛶";color:var(--cyan);margin-left:auto}
+#room.streaming #media.focus{--cols:4}
+#media.focus .chosen{grid-column:1/-1;order:-1;border-color:var(--cyan)}
+#diagnostics{white-space:pre-wrap;overflow-wrap:anywhere}
+#apk{color:var(--cyan);padding:8px}
+</style><main><header><h1>Line<span style="color:#ff6500">Voz</span></h1><button id="adminToggle" hidden>ADM</button></header><section id="login"><button id="google">Entrar com Google</button></section><section id="access" hidden><p id="account"></p><button id="bootstrap" hidden>Ativar proprietário</button><h2>Acesso privado</h2><div id="pin"><span></span><span></span><span></span><span></span><input id="password" type="password" inputmode="numeric" maxlength="4" aria-label="Senha da sala de quatro números" autocomplete="off"><i id="scan"></i></div><div id="spin" hidden aria-label="Verificando"><i></i><i></i><i></i><i></i></div><button id="join">Entrar na sala</button><button id="clearPin">Limpar PIN</button><button id="logout">Sair</button></section><section id="confirm" hidden><svg viewBox="0 0 80 80"><g fill="#258ba5" stroke="#bdf6ff" stroke-width=".5"><path d="M40 7 37 34 10 40 22 20Z"/><path d="M40 7 58 20 70 40 43 34Z"/><path d="M10 40 37 46 40 73 22 60Z"/><path d="M70 40 58 60 40 73 43 46Z"/></g><path fill="#ff6500" d="M40 34 46 40 40 46 34 40Z"/></svg><strong>Equipe pronta</strong><p>Acesso autorizado</p></section><section id="admin" hidden><h2>Administração</h2><small id="usage"></small><input id="newpass" type="password" placeholder="Nova senha (4 números)" inputmode="numeric" maxlength="4"><button id="save">Definir senha</button><input id="email" type="email" placeholder="Google do jogador"><input id="name" placeholder="Nome"><button id="authorize">Autorizar</button><button id="list">Atualizar lista</button><button id="lock">Bloquear</button><button id="unlock">Desbloquear</button><button id="endAll">Encerrar sessão de todos</button><div id="allowed"></div><h3>Conectados</h3><div id="online"></div></section><section id="room" hidden><h2>Sala <small id="count"></small></h2><div id="members"></div><small id="liveCount" hidden></small><div id="media"></div><div id="dock"><button id="mic">Microfone</button><button id="share">Transmitir tela</button><button id="record">Gravar tela</button><button id="focus">Expandir</button><button id="more">Ajustes</button><button id="leave">Desconectar</button></div><div id="options" hidden><label><input type="checkbox" id="ptt">Segure espaço para falar</label> <label>Qualidade <select id="quality"><option value="480">480p30</option><option value="720">720p60</option><option value="1080" selected>1080p60</option><option value="1440">1440p60</option><option value="2160">Nitro 4K60</option></select></label><small id="latency"></small> <small id="stats"></small><pre id="diagnostics"></pre></div></section><a id="apk" href="https://github.com/oanalistapro/MEU-PDF/actions/workflows/linevoz-apk.yml" target="_blank" rel="noopener">Android · APK de teste no GitHub Actions</a><p id="status" role="status"></p></main><script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 const auth=getAuth(initializeApp({apiKey:'AIzaSyC5BKnjDxl1XNr0MgipbR3OGUhIvJ70Eek',authDomain:'itzin-dc8f1.firebaseapp.com',projectId:'itzin-dc8f1',appId:'1:403729690672:web:c02b19716a32056ac5bdf5'}));
@@ -44,13 +62,46 @@ $('usage').textContent=alert+' • '+n+'/8 conectados • '+operations+' operaç
 $('allowed').replaceChildren();for(const p of r.players){const d=document.createElement('div');d.textContent=p.nome+' — '+p.email;d.append(button('Revogar',async()=>{await api('revokePlayer',{email:p.email});await list()}));$('allowed').append(d)}$('online').replaceChildren();for(const m of r.members||[]){const d=document.createElement('div');d.textContent=m.nome||m.uid;if(m.uid!==auth.currentUser.uid)d.append(button('Expulsar',async()=>{await api('kick',{uid:m.uid});await list()}));$('online').append(d)}}
 bind('google',()=>signInWithPopup(auth,new GoogleAuthProvider()));bind('bootstrap',async()=>{await api('bootstrapOwner');await status()});bind('logout',async()=>{await leave();await signOut(auth)});onAuthStateChanged(auth,async u=>{show('login',!u);show('access',!!u);show('admin',false);show('adminToggle',false);owner=false;if(!u){cleanup();return} $('account').textContent=u.email;try{await status()}catch(e){msg(e.message);$('status').append(button('Verificar conta',status))}});
 bind('save',async()=>{if(!/^\d{4}$/.test($('newpass').value))throw Error('Use quatro números');await api('setRoomPassword',{password:$('newpass').value});$('newpass').value='';cleanup();msg('Senha definida')});bind('authorize',async()=>{await api('authorizePlayer',{email:$('email').value,nome:$('name').value});await list()});bind('list',list);for(const [id,lock] of [['lock',true],['unlock',false]])bind(id,async()=>{await api('closeRoom',{lock});cleanup()});
-function media(id,kind,stream){let e=$(id);if(!e){e=document.createElement(kind);e.id=id;e.autoplay=true;e.playsInline=true;e.controls=true;if(kind==='video'){e.controls=false;e.muted=true;e.onclick=()=>{const was=e.classList.contains('selected')&&$('media').classList.contains('focus');document.querySelectorAll('#media video').forEach(v=>v.classList.toggle('selected',!was&&v===e));$('media').classList.toggle('focus',!was)};e.ondblclick=()=>e.requestFullscreen?.().catch(()=>{});}$('media').append(e)}if(e.srcObject!==stream)e.srcObject=stream;if(e.paused)e.play().catch(()=>{if(kind==='audio')msg('Toque na sala para liberar o áudio')});return e}
+function selectVideo(video){
+ const pick=!video.classList.contains('selected');
+ for(const v of $('media').querySelectorAll('video')){
+  v.classList.toggle('selected',pick&&v===video);
+  v.parentElement.classList.toggle('chosen',pick&&v===video);
+ }
+ $('media').classList.toggle('focus',pick);
+}
+function media(id,kind,stream){
+ let e=$(id);
+ if(!e){
+  e=document.createElement(kind);e.id=id;e.autoplay=true;e.playsInline=true;
+  if(kind==='video'){
+   e.muted=true;
+   const tile=document.createElement('div'),label=document.createElement('span'),expand=document.createElement('button');
+   tile.className='tile';tile.dataset.uid=id==='local'?auth.currentUser.uid:id.slice(1);expand.type='button';expand.append(label);
+   tile.append(e,expand);$('media').append(tile);
+   e.onclick=()=>selectVideo(e);
+   expand.onclick=e.ondblclick=()=>{
+    if(!e.classList.contains('selected'))selectVideo(e);
+    $('focus').click();
+   };
+  }else{e.controls=true;$('media').append(e)}
+ }
+ if(kind==='video'){
+  const name=id==='local'?'Minha tela':peers.get(id.slice(1))?.name||'Jogador';
+  const button=e.nextElementSibling;
+  if(button.firstChild.textContent!==name)button.firstChild.textContent=name;
+  button.setAttribute('aria-label','Ampliar '+name);
+ }
+ if(e.srcObject!==stream)e.srcObject=stream;
+ if(e.paused)e.play().catch(()=>{if(kind==='audio')msg('Toque na sala para liberar o áudio')});
+ return e
+}
 function remove(uid){peers.get(uid)?.pc.close();peers.delete(uid);$('a'+uid)?.remove();removeVideo(uid)}
 async function tracks(p){for(const t of p.pc.getTransceivers()){t.direction='sendrecv';const next=(t.receiver.track.kind==='audio'?mic?.getAudioTracks()[0]:screen?.getVideoTracks()[0])||null;if(t.sender.track!==next)await t.sender.replaceTrack(next)}}
 const levels=[{h:480,fps:30,b:1000000},{h:720,fps:60,b:4000000},{h:1080,fps:60,b:7000000},{h:1440,fps:60,b:10000000},{h:2160,fps:60,b:20000000}];
 let step=0,good=0,monitorBusy=false;
 function chooseLevel(maxHeight,captureHeight,bandwidth,count,penalty=0){const eligible=levels.filter(q=>q.h<=maxHeight&&q.h<=Math.max(480,captureHeight));let i=eligible.findLastIndex(q=>q.b*Math.max(1,count)<=bandwidth*.75);return eligible[Math.max(0,i-penalty)]||levels[0]}
-async function tune(){if(!screen||monitorBusy)return;monitorBusy=true;try{const track=screen.getVideoTracks()[0], settings=track.getSettings();let bandwidth=Infinity,bytes=0,fps=0,n=0,bad=false;for(const p of peers.values()){if(p.pc.connectionState!=='connected')continue;let estimate=Infinity;for(const r of (await p.pc.getStats()).values()){if(r.type==='candidate-pair'&&r.nominated&&r.state==='succeeded'&&Number.isFinite(r.availableOutgoingBitrate))estimate=Math.min(estimate,r.availableOutgoingBitrate);if(r.type==='outbound-rtp'&&r.kind==='video'){bytes+=r.bytesSent||0;fps+=r.framesPerSecond||0;n++}if(r.type==='remote-inbound-rtp'&&r.kind==='video'&&r.fractionLost>.05)bad=true}bandwidth=Math.min(bandwidth,estimate)}if(bad){step=Math.min(4,step+1);good=0}else if(++good>=10){step=Math.max(0,step-1);good=0}const q=chooseLevel(+$('quality').value,settings.height||480,bandwidth,peers.size,step);for(const p of peers.values())for(const sender of p.pc.getSenders()){if(sender.track!==track)continue;const prm=sender.getParameters();if(!prm.encodings?.length)continue;for(const e of prm.encodings){const small=p.thumb||peers.size>=4&&p.mode===undefined;
+async function tune(){if(!screen||monitorBusy)return;monitorBusy=true;try{const track=screen.getVideoTracks()[0], settings=track.getSettings();let bandwidth=Infinity,bytes=0,fps=0,n=0,bad=false;for(const p of peers.values()){if(p.pc.connectionState!=='connected')continue;let estimate=Infinity;for(const r of (await p.pc.getStats()).values()){if(r.type==='candidate-pair'&&r.nominated&&r.state==='succeeded'&&Number.isFinite(r.availableOutgoingBitrate))estimate=Math.min(estimate,r.availableOutgoingBitrate);if(r.type==='outbound-rtp'&&r.kind==='video'){bytes+=r.bytesSent||0;fps+=r.framesPerSecond||0;n++}if(r.type==='remote-inbound-rtp'&&r.kind==='video'&&r.fractionLost>.05)bad=true}bandwidth=Math.min(bandwidth,estimate)}if(bad){step=Math.min(4,step+1);good=0}else if(++good>=10){step=Math.max(0,step-1);good=0}const q=chooseLevel(+$('quality').value,settings.height||480,bandwidth,peers.size,step);for(const p of peers.values())for(const sender of p.pc.getSenders()){if(sender.track!==track)continue;const prm=sender.getParameters();if(!prm.encodings?.length)continue;for(const e of prm.encodings){const small=p.thumb||peers.size>=4&&p.thumb===undefined;
  const h=small?240:peers.size>=4?Math.min(720,q.h):q.h;
  e.maxBitrate=Math.min(q.b,small?300000:peers.size>1?Math.floor(8000000/peers.size):q.b);
  e.maxFramerate=small?10:peers.size>=4?Math.min(q.fps,30):q.fps;
@@ -76,6 +127,21 @@ function peer(uid){
    const stream=new MediaStream([e.track]);
    if(e.track.kind==='audio'){const player=media('a'+uid,'audio',stream);player.muted=muted.has(uid);player.volume=p.volume??1;return}
    p.video=stream;
+   p.frames=0;
+   // Some mobile engines expose decoded video before providing RTP counters.
+   if(typeof HTMLVideoElement!=='undefined' && HTMLVideoElement.prototype.requestVideoFrameCallback){
+    const probe=document.createElement('video');
+    probe.muted=true;probe.playsInline=true;probe.srcObject=stream;
+    const release=()=>{probe.srcObject=null};
+    probe.requestVideoFrameCallback(()=>{
+     if(peers.get(uid)===p&&p.video===stream&&e.track.readyState==='live'){
+      p.lastFrame=Date.now();media('v'+uid,'video',stream);
+     }
+     release();
+    });
+    probe.play().catch(release);
+    setTimeout(release,15000);
+   }
    e.track.onended=()=>{if(p.video===stream&&peers.get(uid)===p)removeVideo(uid)};
  };
  pc.onconnectionstatechange=()=>{
@@ -88,7 +154,7 @@ const muted=new Set();
 function removeVideo(uid){
  const v=$('v'+uid);
  if(v && recordingSource===v && rec?.state==='recording')rec.stop();
- v?.remove();
+ v?.closest(".tile")?.remove();
 }
 async function connect(p){
  const pc=p.pc,now=Date.now();
@@ -106,22 +172,38 @@ async function connect(p){
 async function monitor(p){
  if(p.checking)return;
  const picked=$('media')?.querySelector('video.selected');
- const mode=picked&&picked.id!=='v'+p.uid&&recordingSource?.id!=='v'+p.uid?'thumb':'full';
+ const mode=(picked||Number($('media')?.dataset?.count)>=4)&&picked?.id!=='v'+p.uid&&recordingSource?.id!=='v'+p.uid?'thumb':'full';
  if(p.control?.readyState==='open'&&mode!==p.mode){p.control.send(mode);p.mode=mode}
 
  p.checking=true;
  try{
+  const stats=['ICE='+p.pc.iceConnectionState];
   for(const r of (await p.pc.getStats()).values()){
+   if(r.kind==='video'){
+    for(const k of ['framesCaptured','framesEncoded','framesSent','framesReceived','framesDecoded','bytesSent','bytesReceived','packetsLost','framesPerSecond']){
+     if(r[k]!=null)stats.push(k+'='+r[k]);
+    }
+   }
    if(r.type==='candidate-pair'&&r.nominated&&Number.isFinite(r.currentRoundTripTime))p.rtt=Math.round(r.currentRoundTripTime*1000);
    if(!p.video||r.type!=='inbound-rtp'||r.kind!=='video')continue;
-   if(r.framesDecoded>p.frames){
+   if((r.framesDecoded??r.framesReceived)>p.frames && (r.framesDecoded!=null||$('v'+p.uid)?.videoWidth)){
     p.lastFrame=Date.now();
     if(peers.get(p.uid)===p){
      const v=media('v'+p.uid,'video',p.video);
      v.title=p.name;v.setAttribute('aria-label',p.name);
     }
    }
-   p.frames=r.framesDecoded||0;
+   p.frames=r.framesDecoded??r.framesReceived??0;
+  }
+  p.stats=stats.join(' ');
+  const tile=$('v'+p.uid)?.closest?.('.tile');
+  if(tile && peers.get(p.uid)===p){
+   const waiting=p.pc.connectionState!=='connected'||Date.now()-p.lastFrame>15000;
+   tile.classList.toggle('waiting',waiting);
+   tile.title=p.name+' • ICE '+p.pc.iceConnectionState;
+   const label=tile.querySelector('span');
+   const text=(p.name||'Jogador')+(waiting?' · aguardando':'');
+   if(label.textContent!==text)label.textContent=text;
   }
   if(peers.get(p.uid)===p&&p.video&&Date.now()-p.lastFrame>15000 && (!p.sharing||p.video.getVideoTracks()[0].muted))removeVideo(p.uid);
  }finally{p.checking=false}
@@ -132,6 +214,7 @@ setInterval(()=>{
   monitor(p).catch(()=>{});
   if(p.pc.connectionState==='connected'&&Number.isFinite(p.rtt))delays.push(p.rtt);
  }
+ if(!$('options').hidden)$('diagnostics').textContent=[...peers.values()].map(p=>p.name+' • '+(p.stats||'')).join('\n');
  $('latency').textContent=delays.length?'RTT máximo '+Math.max(...delays)+' ms':'';
 },1000);
 async function flush(p){while(p.ice.length)await p.pc.addIceCandidate(p.ice.shift()).catch(e=>msg(e.message))}async function receive(s){const p=peers.get(s.from);if(!p)return true;
@@ -231,8 +314,8 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{if(e.code==='Space')talk(false)});
 window.addEventListener('blur',()=>talk(false));
 bind('mic',async()=>{if($('ptt').checked){$('ptt').checked=false;if(mic){mic.getAudioTracks()[0].enabled=false;return}}if(!mic){if(!await openMic(epoch))return;for(const p of peers.values())await tracks(p)}else mic.getAudioTracks()[0].enabled=!mic.getAudioTracks()[0].enabled;$('mic').textContent=mic.getAudioTracks()[0].enabled?'Silenciar':'Ativar microfone'});
-async function stopShare(){if(recordingSource===$('local')&&rec?.state==='recording')rec.stop();screen?.getTracks().forEach(t=>t.stop());screen=null;$('local')?.remove();await Promise.allSettled([...peers.values()].map(tracks));$('share').textContent='Transmitir tela';if(session)await api('stopShare')}
-bind('share',async()=>{if(screen)return stopShare();if(!navigator.mediaDevices?.getDisplayMedia)throw Error('Captura indisponível neste navegador; Android precisa de app nativo.');const roomSession=session;const s=await navigator.mediaDevices.getDisplayMedia({video:{height:{ideal:+$('quality').value},width:{ideal:Math.round(+$('quality').value*16/9)},frameRate:{ideal:60,max:60}},audio:false});const stale=()=>!roomSession || roomSession!==session;
+async function stopShare(){if(recordingSource===$('local')&&rec?.state==='recording')rec.stop();screen?.getTracks().forEach(t=>t.stop());screen=null;$('local')?.closest('.tile')?.remove();await Promise.allSettled([...peers.values()].map(tracks));$('share').textContent='Transmitir tela';if(session)await api('stopShare')}
+bind('share',async()=>{if(screen)return stopShare();if(typeof navigator.mediaDevices?.getDisplayMedia!=='function')throw Error('Este navegador não captura a tela. No Android, use o link do APK de teste abaixo.');const roomSession=session;const s=await navigator.mediaDevices.getDisplayMedia({video:{height:{ideal:+$('quality').value},width:{ideal:Math.round(+$('quality').value*16/9)},frameRate:{ideal:60,max:60}},audio:false});const stale=()=>!roomSession || roomSession!==session;
 if(stale()){s.getTracks().forEach(t=>t.stop());return}
 try{await api('requestShare');if(stale()){s.getTracks().forEach(t=>t.stop());return}screen=s;
 const capture=s.getVideoTracks()[0];
@@ -249,7 +332,14 @@ async function entrance(){if(matchMedia('(prefers-reduced-motion: reduce)').matc
 function cleanup(){show('confirm',false);epoch++;clearTimeout(timer);clearInterval(heartbeat);if(rec?.state==='recording')rec.stop();mic?.getTracks().forEach(t=>t.stop());screen?.getTracks().forEach(t=>t.stop());mic=screen=null;show('options',false);for(const uid of peers.keys())remove(uid);$('media').replaceChildren();$('members').replaceChildren();$('stats').textContent='';seen.clear();muted.clear();session='';show('room',false);show('access',!!auth.currentUser);$('share').textContent='Transmitir tela'}async function leave(){if(session)await api('leaveRoom').catch(()=>{});cleanup()}bind('leave',leave);
 
 const icons={mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>',share:'<rect x="2" y="3" width="20" height="15" rx="3"/><path d="M12 18v4m-5 0h10m-5-7V6m-4 4 4-4 4 4"/>',record:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',focus:'<path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',leave:'<path d="M3 15c0-8 18-8 18 0l-5 2-2-4h-4l-2 4z"/>'};
-function paintDock(){for(const [id,svg] of Object.entries(icons)){const b=$(id);if(!b.querySelector('svg')){const label=b.textContent;b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>'}}$('mic').dataset.active=String(!!mic?.getAudioTracks()[0]?.enabled);$('share').dataset.active=String(!!screen);$('record').dataset.active=String(rec?.state==='recording');$('room').classList.toggle('streaming',!!$('media').querySelector('video'));if(!screen)$('share').setAttribute('aria-label','Transmitir tela');else $('share').setAttribute('aria-label','Parar transmissão');if(!$('media').querySelector('.selected'))$('media').classList.remove('focus')}
+function paintDock(){
+ const count=$('media').querySelectorAll('video').length;
+ if($('media').dataset.count!==String(count)){
+  $('media').dataset.count=count;
+  $('liveCount').hidden=!count;
+  $('liveCount').textContent=count+'/8 transmitindo';
+ }
+ for(const [id,svg] of Object.entries(icons)){const b=$(id);if(!b.querySelector('svg')){const label=b.textContent;b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>'}}$('mic').dataset.active=String(!!mic?.getAudioTracks()[0]?.enabled);$('share').dataset.active=String(!!screen);$('record').dataset.active=String(rec?.state==='recording');$('room').classList.toggle('streaming',!!$('media').querySelector('video'));if(!screen)$('share').setAttribute('aria-label','Transmitir tela');else $('share').setAttribute('aria-label','Parar transmissão');if(!$('media').querySelector('.selected'))$('media').classList.remove('focus')}
 new MutationObserver(paintDock).observe($('room'),{childList:true,subtree:true});paintDock();bind('more',()=>show('options',$('options').hidden));bind('focus',async()=>{if(document.fullscreenElement){await document.exitFullscreen();return}const v=$('media').querySelector('.selected')||$('media').querySelector('video');if(!v)throw Error('Nenhuma transmissão ativa');if(v.requestFullscreen)await v.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else throw Error('Tela cheia indisponível')});
 let ctx;const meters=new Map();function voiceTick(){if(!session||!auth.currentUser){for(const m of meters.values())m.source.disconnect();meters.clear();return}const streams=new Map([...peers].map(([uid])=>[uid,$('a'+uid)?.srcObject]));streams.set(auth.currentUser.uid,mic);for(const [uid,m] of meters)if(streams.get(uid)!==m.stream){m.source.disconnect();meters.delete(uid)}for(const [uid,stream] of streams){if(!stream||!ctx||ctx.state!=='running')continue;try{if(!meters.has(uid)){const source=ctx.createMediaStreamSource(stream),analyser=ctx.createAnalyser();analyser.fftSize=256;source.connect(analyser);meters.set(uid,{stream,source,analyser,last:0})}const m=meters.get(uid),data=new Float32Array(256);m.analyser.getFloatTimeDomainData(data);const rms=Math.sqrt(data.reduce((a,b)=>a+b*b,0)/data.length);if(rms>.035&&stream.getAudioTracks().some(t=>t.enabled&&!t.muted))m.last=Date.now();for(const d of $('members').children)if(d.dataset.uid===uid)d.classList.toggle('speaking',Date.now()-m.last<450)}catch{}}}document.addEventListener('pointerdown',()=>{for(const a of document.querySelectorAll('#media audio'))if(a.paused)a.play().catch(()=>{});try{ctx??=new AudioContext();ctx.resume().catch(()=>{})}catch{} });setInterval(voiceTick,150);setInterval(paintDock,500);
 

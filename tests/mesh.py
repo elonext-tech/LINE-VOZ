@@ -13,18 +13,19 @@ window.fetch=async(url,init)=>{
  const r=await window.room(uid,JSON.parse(init.body));
  return new Response(JSON.stringify(r),{status:r.error?403:200});
 };
-navigator.mediaDevices.getDisplayMedia=async()=>{
+navigator.mediaDevices.getDisplayMedia=async(player=uid)=>{
  const canvas=document.createElement('canvas');
  canvas.width=160;canvas.height=90;
  const c=canvas.getContext('2d');
- setInterval(()=>{c.fillStyle='hsl('+uid*40+' 90% 50%)';c.fillRect(0,0,160,90);c.fillStyle='white';c.fillText(uid+' '+Date.now(),10,40)},200);
+ setInterval(()=>{c.fillStyle='hsl('+player*40+' 90% 50%)';c.fillRect(0,0,160,90);c.fillStyle='white';c.fillText(player+' '+Date.now(),10,40)},200);
  return canvas.captureStream(5);
 };
 
 window.micState=()=>mic?.getAudioTracks()[0]?.enabled;
 window.tiles=async n=>{
  for(let i=1;i<=n;i++)if(i!=uid&&!document.getElementById('v'+i)){
-  media('v'+i,'video',await navigator.mediaDevices.getDisplayMedia());
+  const v=media('v'+i,'video',await navigator.mediaDevices.getDisplayMedia(i));
+  v.nextElementSibling.firstChild.textContent='Jogador '+i;
  }
 };
 window.inspect=async()=>Promise.all([...peers.values()].map(async p=>{
@@ -101,6 +102,23 @@ with sync_playwright() as pw:
         else:assert not p.is_visible('#adminToggle')
         p.click('#share')
         p.wait_for_selector('#local')
+        if ui:
+            p.evaluate('tiles('+str(i)+')')
+            p.wait_for_function("n=>document.querySelectorAll('.tile').length===n && [...document.querySelectorAll('.tile video')].every(v=>v.videoWidth && v.readyState>=2)",arg=i)
+            assert p.inner_text('#liveCount')==f'{i}/8 transmitindo'
+            assert len(set(p.locator('.tile').evaluate_all("els=>els.map(e=>e.dataset.uid)")))==i
+            if i==1:
+                p.click('.tile button')
+                p.wait_for_function('document.fullscreenElement?.id==="local"')
+                p.evaluate('document.exitFullscreen()')
+                p.click('#local')
+                assert not p.locator('.tile.chosen').count()
+            if i==6:
+                p.set_viewport_size(dict(width=390,height=844))
+                assert p.evaluate("getComputedStyle(document.querySelector('#media')).gridTemplateColumns.split(' ').length")==2
+                p.locator('#media').screenshot(path='/tmp/grade.png')
+                p.set_viewport_size(dict(width=1280,height=720))
+                assert p.evaluate("getComputedStyle(document.querySelector('#media')).gridTemplateColumns.split(' ').length")==3
         if i%2:continue
         if ui:
             for q in pages:q.evaluate('tiles('+str(i)+')')

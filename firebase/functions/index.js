@@ -9,8 +9,8 @@ const TS = admin.firestore.Timestamp;
 const FV = admin.firestore.FieldValue;
 
 const OWNER_EMAIL = (
-  process.env.OWNER_EMAIL || 'junhodorval@gmail.com'
-).toLowerCase();
+  process.env.OWNER_EMAIL || ''
+).trim().toLowerCase();
 
 const MAX_TRIES = 5;
 const LOCK_MIN = 10;
