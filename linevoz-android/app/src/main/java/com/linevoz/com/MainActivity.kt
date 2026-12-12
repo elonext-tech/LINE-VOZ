@@ -352,6 +352,13 @@ class MainActivity : ComponentActivity() {
                     user = auth.currentUser
                     msg = ""
 
+                } catch (e: com.google.android.gms.common.api.ApiException) {
+                    msg = when (e.statusCode) {
+                        10 -> "Erro 10 do Google. Confira o pacote e o SHA-1 desta versão no Firebase. $version"
+                        12501 -> "Login cancelado."
+                        7 -> "Falha na rede. Confira a conexão e tente novamente."
+                        else -> "Falha no login Google (código ${e.statusCode})."
+                    }
                 } catch (e: Exception) {
                     msg = e.message ?: "Login falhou"
                 }

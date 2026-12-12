@@ -105,8 +105,19 @@ jobs:
               for c in clients[0].get("oauth_client", [])
           ), "OAuth Web ausente"
 
-          print("Firebase validado")
+          print("Estrutura do arquivo Firebase conferida")
           PY
+
+      - name: Restaurar assinatura de teste persistente
+        env:
+          KEYSTORE: ${{ secrets.LINEVOZ_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE" || { echo "Configure LINEVOZ_DEBUG_KEYSTORE_BASE64 antes de distribuir."; exit 1; }
+          umask 077
+          mkdir -p "$HOME/.android"
+          printf '%s' "$KEYSTORE" | base64 --decode > "$HOME/.android/debug.keystore"
+          test -s "$HOME/.android/debug.keystore"
 
       - name: Compilar APK
         shell: bash
@@ -134,14 +145,11 @@ jobs:
 
           sha256sum "$GITHUB_WORKSPACE/apk-output/LineVoz-${{ github.sha }}.apk"
 
-      - name: Verificar certificado
-        shell: bash
-        run: |
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" \
-            verify \
-            --verbose \
-            --print-certs \
-            "$GITHUB_WORKSPACE/apk-output/LineVoz-${{ github.sha }}.apk"
+      - name: Conferir assinatura, pacote e OAuth do APK
+        run: python3 tests/check_android_oauth.py "apk-output/LineVoz-${{ github.sha }}.apk"
+
+      - name: Testar fluxos web
+        run: node --test tests/web.test.mjs
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
