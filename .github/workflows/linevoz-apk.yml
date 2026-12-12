@@ -5,7 +5,6 @@ on:
   push:
     paths:
       - 'linevoz-android/**'
-      - 'app/**'
       - '.github/workflows/linevoz-apk.yml'
 
 permissions:
@@ -14,7 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
       - name: Baixar projeto
@@ -24,25 +23,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
-          ROOT=""
-
-          while IFS= read -r FILE; do
-            DIR="$(dirname "$FILE")"
-
-            if [[ -f "$DIR/app/build.gradle.kts" || -f "$DIR/app/build.gradle" ]]; then
-              ROOT="$DIR"
-              break
-            fi
-          done < <(find . -type f \( -name settings.gradle.kts -o -name settings.gradle \))
-
-          if [[ -z "$ROOT" ]]; then
-            echo "::error::Projeto Android ausente. Envie a pasta linevoz-android completa."
-            exit 1
-          fi
-
-          echo "ANDROID_ROOT=$(realpath "$ROOT")" >> "$GITHUB_ENV"
-          echo "Projeto localizado: $ROOT"
+          ROOT="$GITHUB_WORKSPACE/linevoz-android"
+          test -f "$ROOT/settings.gradle.kts"
+          test -f "$ROOT/app/build.gradle.kts"
+          echo "ANDROID_ROOT=$ROOT" >> "$GITHUB_ENV"
 
       - name: Instalar Java 17
         uses: actions/setup-java@v4
@@ -56,7 +40,39 @@ jobs:
           gradle-version: '8.7'
 
       - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+
+          export ANDROID_HOME="$SDK"
+          export ANDROID_SDK_ROOT="$SDK"
+
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+
+          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+
+          if [[ ! -x "$SDKMANAGER" ]]; then
+            SDKMANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          fi
+
+          test -x "$SDKMANAGER"
+
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses
+          set -o pipefail
+
+          "$SDKMANAGER" --sdk_root="$SDK" \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
+
+          test -f "$SDK/platforms/android-34/android.jar"
+          test -x "$SDK/build-tools/34.0.0/apksigner"
+
+          echo "Android SDK configurado"
 
       - name: Validar Firebase
         shell: bash
@@ -96,17 +112,20 @@ jobs:
         shell: bash
         run: |
           cd "$ANDROID_ROOT"
-          gradle --no-daemon :app:assembleDebug --stacktrace
+
+          gradle --no-daemon \
+            :app:assembleDebug \
+            --stacktrace
 
       - name: Verificar APK
         shell: bash
         run: |
+          set -euo pipefail
+
           mkdir -p "$GITHUB_WORKSPACE/apk-output"
 
-          APK="$(find "$ANDROID_ROOT/app/build/outputs/apk/debug" \
-            -type f -name '*.apk' -print -quit)"
+          APK="$ANDROID_ROOT/app/build/outputs/apk/debug/app-debug.apk"
 
-          test -n "$APK"
           test -s "$APK"
 
           cp "$APK" "$GITHUB_WORKSPACE/apk-output/LineVoz.apk"
@@ -114,11 +133,13 @@ jobs:
           sha256sum "$GITHUB_WORKSPACE/apk-output/LineVoz.apk"
 
       - name: Verificar certificado
+        shell: bash
         run: |
-          keytool -list -v \
-            -keystore "$HOME/.android/debug.keystore" \
-            -alias androiddebugkey \
-            -storepass android
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" \
+            verify \
+            --verbose \
+            --print-certs \
+            "$GITHUB_WORKSPACE/apk-output/LineVoz.apk"
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
