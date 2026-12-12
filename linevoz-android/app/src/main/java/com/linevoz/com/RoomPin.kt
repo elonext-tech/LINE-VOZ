@@ -1,255 +1,47 @@
 package com.linevoz.com
-
-import android.view.HapticFeedbackConstants
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.delay
 
-@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
-@Composable
-fun RoomPin(
-    value: String,
-    onChange: (String) -> Unit,
-    busy: Boolean = false,
-    failed: Int = 0
-) {
-    val cyan = Color(0xFF00D4FF)
-    val orange = Color(0xFFFF6500)
-    val crystal = Color(0xFFBDF6FF)
-    val dark = Color(0xFF03121E)
-
-    val focus = remember { FocusRequester() }
-    val keyboard = LocalSoftwareKeyboardController.current
-    val view = LocalView.current
-    val shake = remember { Animatable(0f) }
-
-    var reveal by remember {
-        mutableStateOf(false)
-    }
-
-    var handledFailure by remember {
-        mutableStateOf(failed)
-    }
-
-    val currentChange by rememberUpdatedState(onChange)
-
-    LaunchedEffect(failed, busy) {
-        if (!busy && failed > handledFailure) {
-
-            handledFailure = failed
-
-            currentChange("")
-            reveal = false
-
-            view.performHapticFeedback(
-                HapticFeedbackConstants.LONG_PRESS
-            )
-
-            for (x in listOf(-5f, 5f, -3f, 3f, 0f)) {
-                shake.animateTo(x, tween(50))
-            }
-
-            delay(100)
-
-            focus.requestFocus()
-            keyboard?.show()
-        }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-
-        Text(
-            text = "Acesso privado",
-            color = crystal,
-            style = MaterialTheme.typography.headlineSmall
-        )
-
-        Text(
-            text = "Digite o PIN da sala",
-            color = crystal.copy(alpha = 0.65f),
-            style = MaterialTheme.typography.bodySmall
-        )
-
-        Row(
-            modifier = Modifier
-                .offset(x = shake.value.dp)
-                .fillMaxWidth()
-                .widthIn(max = 280.dp),
-            horizontalArrangement =
-                Arrangement.spacedBy(
-                    8.dp,
-                    Alignment.CenterHorizontally
-                )
-        ) {
-            repeat(4) { index ->
-
-                val active = index == value.length
-                val filled = index < value.length
-
-                val borderColor by animateColorAsState(
-                    targetValue = when {
-                        busy -> cyan.copy(alpha = 0.5f)
-                        active -> cyan
-                        filled -> cyan.copy(alpha = 0.35f)
-                        else -> Color.White.copy(alpha = 0.12f)
-                    },
-                    animationSpec = tween(180),
-                    label = "pinBorder"
-                )
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(56.dp)
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color(0xFF203B48),
-                                    Color(0xFF102630)
-                                )
-                            ),
-                            RoundedCornerShape(12.dp)
-                        )
-                        .border(
-                            1.dp,
-                            borderColor,
-                            RoundedCornerShape(12.dp)
-                        )
-                        .clickable(enabled = !busy) {
-                            focus.requestFocus()
-                            keyboard?.show()
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-
-                    Text(
-                        text = if (filled) {
-                            if (reveal) {
-                                value[index].toString()
-                            } else {
-                                "●"
-                            }
-                        } else {
-                            ""
-                        },
-                        color = crystal,
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                }
-            }
-        }
-
-        OutlinedTextField(
-            value = value,
-            onValueChange = { input ->
-                if (!busy) {
-                    onChange(
-                        input
-                            .filter { it in '0'..'9' }
-                            .take(4)
-                    )
-                }
-            },
-            modifier = Modifier
-                .widthIn(max = 280.dp)
-                .fillMaxWidth()
-                .focusRequester(focus),
-            enabled = !busy,
-            singleLine = true,
-            label = {
-                Text("PIN")
-            },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.NumberPassword
-            ),
-            visualTransformation =
-                if (reveal) {
-                    VisualTransformation.None
-                } else {
-                    PasswordVisualTransformation()
-                },
-            shape = RoundedCornerShape(12.dp)
-        )
-
-        Row(
-            modifier = Modifier
-                .widthIn(max = 280.dp)
-                .fillMaxWidth(),
-            horizontalArrangement =
-                Arrangement.spacedBy(8.dp)
-        ) {
-
-            OutlinedButton(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(44.dp),
-                enabled = !busy,
-                shape = RoundedCornerShape(12.dp),
-                onClick = {
-                    onChange("")
-                    focus.requestFocus()
-                    keyboard?.show()
-                }
-            ) {
-                Text("Limpar", color = orange)
-            }
-
-            OutlinedButton(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(44.dp),
-                enabled = !busy,
-                shape = RoundedCornerShape(12.dp),
-                onClick = {
-                    reveal = !reveal
-                }
-            ) {
-                Text(
-                    if (reveal) "Ocultar" else "Mostrar",
-                    color = cyan
-                )
-            }
-        }
-
-        if (busy) {
-
-            LinearProgressIndicator(
-                modifier = Modifier
-                    .widthIn(max = 280.dp)
-                    .fillMaxWidth()
-                    .height(3.dp),
-                color = cyan,
-                trackColor = dark
-            )
-
-            Text(
-                text = "Verificando acesso...",
-                color = crystal,
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
-    }
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable fun RoomPin(value:String,onChange:(String)->Unit,busy:Boolean=false,failed:Int=0){
+ val focus=remember{FocusRequester()}; val keyboard=LocalSoftwareKeyboardController.current
+ var handled by remember{mutableStateOf(failed)}; var reveal by remember{mutableStateOf(false)}
+ val shake=remember{Animatable(0f)}
+ LaunchedEffect(failed,busy){if(!busy && failed>handled){handled=failed;onChange("");reveal=false;for(x in listOf(-5f,5f,-3f,3f,0f))shake.animateTo(x,tween(45));focus.requestFocus();keyboard?.show()}}
+ Column(Modifier.widthIn(max=320.dp).fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)){
+ Text("Acesso privado",style=MaterialTheme.typography.headlineSmall)
+ OutlinedTextField(value=value,onValueChange={onChange(it.filter{c->c in '0'..'9'}.take(4))},modifier=Modifier.fillMaxWidth().offset(x=shake.value.dp).focusRequester(focus),enabled=!busy,singleLine=true,label={Text("PIN da sala")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.NumberPassword),visualTransformation=if(reveal)VisualTransformation.None else PasswordVisualTransformation(),shape=RoundedCornerShape(12.dp))
+ Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({onChange("");focus.requestFocus();keyboard?.show()},Modifier.weight(1f),enabled=!busy){Text("Limpar")};OutlinedButton({reveal=!reveal},Modifier.weight(1f),enabled=!busy){Text(if(reveal)"Ocultar" else "Mostrar")}}
+ if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+ }
+}
+@Composable fun TacticalEntry(){
+ val progress=remember{Animatable(0f)}
+ LaunchedEffect(Unit){progress.animateTo(1f,tween(2100,easing=LinearEasing))}
+ val p=progress.value
+ Column(Modifier.fillMaxWidth().padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(16.dp)){
+ Canvas(Modifier.size(80.dp).graphicsLayer{rotationY=(1f-p)*30f;alpha=(p*5f).coerceIn(0f,1f)}){
+ val w=size.width;val h=size.height;val c=Color(0xFF00D4FF)
+ val points=listOf(listOf(.5f,.08f,.46f,.42f,.12f,.5f,.27f,.25f),listOf(.5f,.08f,.73f,.25f,.88f,.5f,.54f,.42f),listOf(.12f,.5f,.46f,.58f,.5f,.92f,.27f,.75f),listOf(.88f,.5f,.73f,.75f,.5f,.92f,.54f,.58f))
+ points.forEachIndexed{i,a->val dx=(if(i%2==0)-1 else 1)*w*.18f*(1-p);val dy=(if(i<2)-1 else 1)*h*.18f*(1-p);val path=Path().apply{moveTo(a[0]*w+dx,a[1]*h+dy);for(j in 2..6 step 2)lineTo(a[j]*w+dx,a[j+1]*h+dy);close()};drawPath(path,c.copy(alpha=.75f))};drawCircle(Color(0xFFFF6500),w*.035f,Offset(w/2,h/2))
+ };Text("Equipe pronta",style=MaterialTheme.typography.headlineSmall);Text("Acesso autorizado");LinearProgressIndicator(progress=p,modifier=Modifier.width(120.dp))
+ }
 }
