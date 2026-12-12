@@ -1,160 +1,185 @@
-name: LineVoz - Gerar APK
+name: LineVoz Android
 
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - 'linevoz-android/**'
-      - '.github/workflows/linevoz-apk.yml'
+    paths: ['linevoz-android/**', 'index.html', 'tests/**', 'firebase/**', '.github/workflows/linevoz-apk.yml']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      channel:
+        type: choice
+        options: [development, testing, stable]
+        default: development
+        required: true
+      testing_run:
+        description: ID da execução testing aprovada (stable)
+        type: string
+      approved_sha256:
+        description: SHA-256 do APK testado em aparelhos (stable)
+        type: string
+      devices_passed:
+        description: Confirmo os testes críticos em aparelhos e aprovo a publicação (stable)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  validate:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-
     steps:
-      - name: Baixar projeto
-        uses: actions/checkout@v4
-
-      - name: Localizar projeto Android
-        shell: bash
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Regressões Web, Firebase e WebRTC
         run: |
-          set -euo pipefail
-          ROOT="$GITHUB_WORKSPACE/linevoz-android"
-          test -f "$ROOT/settings.gradle.kts"
-          test -f "$ROOT/app/build.gradle.kts"
-          echo "ANDROID_ROOT=$ROOT" >> "$GITHUB_ENV"
-
-      - name: Instalar Java 17
-        uses: actions/setup-java@v4
+          npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund \
+            firebase-admin@13.10.0 firebase-functions@6.6.0 @firebase/database-types@1.0.22 @roamhq/wrtc@0.10.0
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          node --test tests/web.test.mjs tests/firebase.test.cjs
+          node tests/rtc.cjs
+          python3 tests/capacity.py
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Configurar Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: '8.7'
-
-      - name: Configurar Android SDK
-        shell: bash
+          cache-disabled: true
+      - name: Validar configuração Firebase
         run: |
-          set -euo pipefail
-
-          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-
-          export ANDROID_HOME="$SDK"
-          export ANDROID_SDK_ROOT="$SDK"
-
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-
-          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
-
-          if [[ ! -x "$SDKMANAGER" ]]; then
-            SDKMANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager | head -n 1)"
-          fi
-
-          test -x "$SDKMANAGER"
-
-          set +o pipefail
-          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses
-          set -o pipefail
-
-          "$SDKMANAGER" --sdk_root="$SDK" \
-            "platform-tools" \
-            "platforms;android-34" \
-            "build-tools;34.0.0"
-
-          test -f "$SDK/platforms/android-34/android.jar"
-          test -x "$SDK/build-tools/34.0.0/apksigner"
-
-          echo "Android SDK configurado"
-
-      - name: Validar Firebase
-        shell: bash
-        run: |
-          cd "$ANDROID_ROOT"
-
           python3 - <<'PY'
           import json
           from pathlib import Path
-
-          path = Path("app/google-services.json")
-
-          if not path.is_file():
-              raise SystemExit("google-services.json ausente")
-
-          config = json.loads(path.read_text())
-
-          assert config["project_info"]["project_id"] == "itzin-dc8f1"
-
-          clients = [
-              c for c in config["client"]
-              if c["client_info"]["android_client_info"]["package_name"]
-              == "com.linevoz.com"
-          ]
-
-          assert clients, "Pacote Android incorreto"
-
-          assert any(
-              c.get("client_type") == 3
-              for c in clients[0].get("oauth_client", [])
-          ), "OAuth Web ausente"
-
-          print("Estrutura do arquivo Firebase conferida")
+          cfg = json.loads(Path('linevoz-android/app/google-services.json').read_text())
+          assert cfg['project_info']['project_id'] == 'itzin-dc8f1'
+          pkg = 'com.linevoz.com'
+          client, = [c for c in cfg['client'] if c['client_info']['android_client_info']['package_name'] == pkg]
+          assert {1, 3} <= {c['client_type'] for c in client['oauth_client']}
           PY
-
-      - name: Restaurar assinatura de teste persistente
-        env:
-          KEYSTORE: ${{ secrets.LINEVOZ_DEBUG_KEYSTORE_BASE64 }}
+      - name: Conferir dependências e compilar sem assinatura
+        working-directory: linevoz-android
         run: |
-          set -euo pipefail
-          test -n "$KEYSTORE" || { echo "Configure LINEVOZ_DEBUG_KEYSTORE_BASE64 antes de distribuir."; exit 1; }
-          umask 077
-          mkdir -p "$HOME/.android"
-          printf '%s' "$KEYSTORE" | base64 --decode > "$HOME/.android/debug.keystore"
-          test -s "$HOME/.android/debug.keystore"
-
-      - name: Compilar APK
-        shell: bash
-        run: |
-          cd "$ANDROID_ROOT"
-
-          gradle --no-daemon \
-            :app:clean :app:assembleDebug \
-            --stacktrace
-
-      - name: Verificar APK
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          mkdir -p "$GITHUB_WORKSPACE/apk-output"
-
-          APK="$ANDROID_ROOT/app/build/outputs/apk/debug/app-debug.apk"
-
-          test -s "$APK"
-          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK" > "$RUNNER_TEMP/linevoz-badging.txt"
-          grep -F -- "-${GITHUB_SHA:0:12}'" "$RUNNER_TEMP/linevoz-badging.txt"
-
-          cp "$APK" "$GITHUB_WORKSPACE/apk-output/LineVoz-${{ github.sha }}.apk"
-
-          sha256sum "$GITHUB_WORKSPACE/apk-output/LineVoz-${{ github.sha }}.apk"
-
-      - name: Conferir assinatura, pacote e OAuth do APK
-        run: python3 tests/check_android_oauth.py "apk-output/LineVoz-${{ github.sha }}.apk"
-
-      - name: Testar fluxos web
-        run: node --test tests/web.test.mjs
-
-      - name: Disponibilizar APK
-        uses: actions/upload-artifact@v4
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+          gradle --no-daemon :app:dependencies --configuration releaseRuntimeClasspath > "$RUNNER_TEMP/deps"
+          if grep ' FAILED' "$RUNNER_TEMP/deps"; then exit 1; fi
+          gradle --no-daemon :app:clean :app:assembleRelease
+      - run: python3 tests/check_updates.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: inputs.channel == 'testing' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
         with:
-          name: LineVoz-APK-${{ github.sha }}
-          path: apk-output/LineVoz-${{ github.sha }}.apk
+          name: unsigned-internal-${{ github.run_id }}
+          path: linevoz-android/app/build/outputs/apk/release/app-release-unsigned.apk
+          retention-days: 1
           if-no-files-found: error
-          retention-days: 30
+
+  sign:
+    needs: validate
+    if: inputs.channel == 'testing' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    environment: linevoz-signing
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: unsigned-internal-${{ github.run_id }}
+          path: unsigned
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0"'
+      - name: Assinar com a identidade existente
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${ANDROID_KEYSTORE_BASE64:?}" "${ANDROID_KEYSTORE_PASSWORD:?}" "${ANDROID_KEY_ALIAS:?}" "${ANDROID_KEY_PASSWORD:?}"
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/linevoz.XXXXXXXX")
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$key"
+          tools="$ANDROID_HOME/build-tools/34.0.0"
+          mkdir release
+          "$tools/zipalign" -f 4 "unsigned/app-release-unsigned.apk" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
+            --v4-signing-enabled false --out release/LineVoz.apk "$RUNNER_TEMP/aligned.apk"
+      - run: python3 tests/check_android_oauth.py release/LineVoz.apk --prepare "$GITHUB_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: LineVoz-testing-${{ github.sha }}
+          path: release/
+          retention-days: 7
+          if-no-files-found: error
+
+  stable:
+    needs: validate
+    if: inputs.channel == 'stable' && inputs.devices_passed && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    environment: linevoz-stable
+    concurrency: linevoz-stable
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Confirmar procedência, commit e aprovação
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.testing_run }}
+          DIGEST: ${{ inputs.approved_sha256 }}
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ && "$DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" | jq -e --arg sha "$GITHUB_SHA" '
+            .path == ".github/workflows/linevoz-apk.yml" and .event == "workflow_dispatch" and
+            .head_branch == "main" and .head_sha == $sha and .conclusion == "success"'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: LineVoz-testing-${{ github.sha }}
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.testing_run }}
+          path: release
+      - name: Validar novamente o mesmo APK
+        env:
+          DIGEST: ${{ inputs.approved_sha256 }}
+        run: |
+          echo "$DIGEST  release/LineVoz.apk" | sha256sum -c -
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0"
+          python3 tests/check_android_oauth.py release/LineVoz.apk --prepare "$GITHUB_SHA"
+      - name: Publicar somente a versão aprovada
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$(jq -er .versionName release/update.json)"
+          jq -er .notes release/update.json > "$RUNNER_TEMP/notes"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          repo="repos/$GITHUB_REPOSITORY"
+          gh api --paginate "$repo/tags" --jq '.[].name' > "$RUNNER_TEMP/tags"
+          if grep -Fxq "$tag" "$RUNNER_TEMP/tags"; then exit 1; fi
+          gh api --paginate "$repo/releases" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' > "$RUNNER_TEMP/stable"
+          if test -s "$RUNNER_TEMP/stable"; then
+            previous=$(gh api "$repo/releases/latest" --jq .tag_name)
+            [[ "$previous" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            gh release download "$previous" -p update.json -O "$RUNNER_TEMP/previous.json"
+            jq -e --slurpfile old "$RUNNER_TEMP/previous.json" '
+              ($old[0].versionCode | type == "number") and
+              (.versionCode > $old[0].versionCode) and
+              ((.versionName | split(".") | map(tonumber)) > ($old[0].versionName | split(".") | map(tonumber)))
+            ' release/update.json
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "LineVoz $tag" \
+            --notes-file "$RUNNER_TEMP/notes" --draft release/LineVoz.apk release/update.json release/LineVoz.apk.sha256
+          gh release edit "$tag" --draft=false --latest

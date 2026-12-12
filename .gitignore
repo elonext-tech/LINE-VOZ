@@ -47,3 +47,25 @@ credentials*.json
 *firebase-adminsdk*.json
 .wrangler/
 .dev.vars*
+
+# Saídas locais de CI e diagnóstico Android
+/apk-output/
+/test-results/
+/playwright-report/
+*.idsig
+*.hprof
+*.trace
+*.logcat
+*.apks
+*.profraw
+
+# Materiais privados de assinatura e contas de serviço
+*.keystore.*
+*.jks.*
+*.p12.*
+signing.properties
+serviceAccount*.json
+application_default_credentials.json
+/release/
+/LineVoz.apk.sha256
+/update.json

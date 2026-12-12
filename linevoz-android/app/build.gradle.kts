@@ -15,8 +15,8 @@ android {
         applicationId = "com.linevoz.com"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.2.1" + (revision?.let { "-$it" } ?: "")
+        versionCode = 5
+        versionName = "1.3.0" + (revision?.let { "-$it" } ?: "")
     }
 
     compileOptions {

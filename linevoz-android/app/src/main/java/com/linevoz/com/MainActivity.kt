@@ -54,8 +54,8 @@ class MainActivity : ComponentActivity() {
     private val crystal = Color(0xFFBDF6FF)
     private val dark = Color(0xFF03121E)
 
-    override fun onCreate(b: Bundle?) {
-        super.onCreate(b)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
 
         Rtc.init(this)
 
@@ -192,6 +192,9 @@ class MainActivity : ComponentActivity() {
         var entry by remember { mutableStateOf(false) }
         var bootstrap by remember { mutableStateOf(false) }
 
+        var autoQuality by remember { mutableStateOf(true) }
+        var manualUpdate by remember { mutableStateOf(false) }
+        val notices = remember { SnackbarHostState() }
         var height by remember { mutableStateOf(720) }
         var fps by remember { mutableStateOf(30) }
         var mic by remember { mutableStateOf(Rtc.micEnabled()) }
@@ -286,6 +289,7 @@ class MainActivity : ComponentActivity() {
         }
 
         LaunchedEffect(user?.uid, retry) {
+            msg = ""
             checkFailed = false
             owner = false
             bootstrap = false
@@ -298,7 +302,7 @@ class MainActivity : ComponentActivity() {
                     bootstrap = r.optBoolean("canBootstrap")
                 } catch (e: Exception) {
                     checkFailed = true
-                    msg = e.message ?: "Falha ao verificar conta"
+                    msg = "Não foi possível verificar a conta. Confira sua conexão."
                 }
             }
         }
@@ -312,9 +316,10 @@ class MainActivity : ComponentActivity() {
         }
 
         LaunchedEffect(status) {
-            if (status == "Sessão encerrada") {
+            if (status == "Sessão encerrada" && joined) {
                 resetRoom()
-                msg = "Sessão encerrada"
+                msg = ""
+                notices.showSnackbar("Sessão encerrada")
             }
         }
 
@@ -355,12 +360,12 @@ class MainActivity : ComponentActivity() {
                 } catch (e: com.google.android.gms.common.api.ApiException) {
                     msg = when (e.statusCode) {
                         10 -> "Erro 10 do Google. Confira o pacote e o SHA-1 desta versão no Firebase. $version"
-                        12501 -> "Login cancelado."
+                        12501 -> { notices.showSnackbar("Login cancelado."); "" }
                         7 -> "Falha na rede. Confira a conexão e tente novamente."
                         else -> "Falha no login Google (código ${e.statusCode})."
                     }
                 } catch (e: Exception) {
-                    msg = e.message ?: "Login falhou"
+                    msg = "Falha ao entrar. Confira sua conexão e tente de novo."
                 }
             }
         }
@@ -402,8 +407,8 @@ class MainActivity : ComponentActivity() {
                             )
                                 .putExtra("projection", data)
                                 .putExtra("room", session)
-                                .putExtra("height", height)
-                                .putExtra("fps", fps)
+                                .putExtra("height", if (autoQuality) (if (members.size > 4) 480 else 720) else height)
+                                .putExtra("fps", if (autoQuality) 30 else fps)
                         )
 
                         msg = ""
@@ -423,16 +428,42 @@ class MainActivity : ComponentActivity() {
 
             } else {
                 captureBusy = false
-                msg = "Captura cancelada"
+                scope.launch { notices.showSnackbar("Captura cancelada") }
             }
         }
 
+        val access = !joined && !entry && user != null
+        if (!joined && !entry && !admin && !verifying && !recording && !sharing &&
+            !captureBusy && !leaving && Api.session.isEmpty()) {
+            UpdateDialog(version, manualUpdate) { manualUpdate = false }
+        }
+        val pageScroll = rememberScrollState()
+        val keyboard = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current)
+        LaunchedEffect(access, keyboard, pageScroll.maxValue) {
+            if (access && keyboard > 0) pageScroll.scrollTo(pageScroll.maxValue)
+        }
         if (!cinema) Box(Modifier.fillMaxSize().imePadding()) {
+        if (access) AccessMenu(
+            user?.displayName.orEmpty(), user?.email.orEmpty(), version,
+            owner || bootstrap, !verifying,
+            onAdmin = { admin = true },
+            onLogout = {
+                resetRoom()
+                owner = false
+                bootstrap = false
+                auth.signOut()
+                GoogleSignIn.getClient(this@MainActivity, gso).signOut()
+                user = null
+                msg = ""
+                failed = 0
+            },
+            onUpdates = { manualUpdate = true }
+        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = if (joined) 64.dp else 0.dp)
-                .verticalScroll(rememberScrollState())
+                .padding(top = if (access) 48.dp else 0.dp, bottom = if (joined) 64.dp else 0.dp)
+                .verticalScroll(pageScroll)
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = if (!joined) {
@@ -464,18 +495,6 @@ class MainActivity : ComponentActivity() {
                 }
 
             }
-            if (
-                    !joined && (owner || bootstrap) &&
-                    !verifying &&
-                    !entry
-                ) {
-                    TextButton(
-                        onClick = { admin = true }
-                    ) {
-                        Text("Central ADM")
-                    }
-                }
-
             if (entry) {
 
                 TacticalEntry()
@@ -506,7 +525,7 @@ class MainActivity : ComponentActivity() {
                 Spacer(Modifier.height(16.dp))
 
                 Text(
-                    user?.displayName?.takeIf { it.isNotBlank() } ?: user?.email.orEmpty(),
+                    user?.displayName?.takeIf { it.isNotBlank() && '@' !in it } ?: "Jogador",
                     color = crystal,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -608,7 +627,12 @@ class MainActivity : ComponentActivity() {
                                     failed++
 
                                     msg =
-                                        e.message ?: "Falha de acesso"
+                                        when ((e as? ApiError)?.status) {
+                                            429 -> "Muitas tentativas. Aguarde antes de tentar novamente."
+                                            401, 403 -> "Acesso recusado. Confira o PIN e sua autorização."
+                                            400 -> "Confira o PIN da sala."
+                                            else -> "Não foi possível entrar. Confira a conexão e tente novamente."
+                                        }
 
                                 } finally {
                                     verifying = false
@@ -624,7 +648,7 @@ class MainActivity : ComponentActivity() {
                         .fillMaxWidth()
                         .height(48.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = orange
+                        containerColor = cyan, contentColor = dark
                     )
                 ) {
                     Text(
@@ -636,33 +660,18 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                TextButton(
-                    enabled = !verifying,
-                    onClick = {
-
-                        resetRoom()
-
-                        auth.signOut()
-
-                        GoogleSignIn.getClient(
-                            this@MainActivity,
-                            gso
-                        ).signOut()
-
-                        user = null
-                        msg = ""
-                        failed = 0
-                    }
-                ) {
-                    Text("Sair da conta")
-                }
-
             } else {
 
-                Text("${members.size}/8 • ${videos.size} telas • $status",
+                Text("${members.size}/8 • ${videos.size} telas" + if (status.contains("Reconectando")) " • Reconectando" else "",
                     color = crystal, style = MaterialTheme.typography.labelMedium)
-                if (transmission.isNotBlank()) Text(transmission, color = cyan,
-                    style = MaterialTheme.typography.labelSmall)
+                when {
+                    transmission.startsWith("Falha na captura") ->
+                        Text("Falha ao capturar a tela. Verifique Ajustes e tente compartilhar novamente.", color = orange)
+                    sharing && transmission.startsWith("Aguardando") -> Text(transmission, color = crystal)
+                    status == "Conectando" -> Text(status, color = crystal)
+                    !status.startsWith("Mídia ") && status.isNotBlank() ->
+                        Text("Verifique a conexão em Ajustes", color = crystal)
+                }
                 if (videos.isNotEmpty()) {
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         val columns = minOf(videos.size, when {
@@ -738,7 +747,12 @@ class MainActivity : ComponentActivity() {
                       Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                           verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(version, color = crystal, style = MaterialTheme.typography.labelSmall)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Qualidade automática", Modifier.weight(1f))
+                            Switch(checked = autoQuality, enabled = !sharing && !captureBusy,
+                                onCheckedChange = { autoQuality = it })
+                        }
+                        if (!autoQuality) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Choice("p", listOf(480,720,1080,1440,2160), height, !sharing && !captureBusy) { height = it }
                             Choice(" FPS", listOf(30,60), fps, !sharing && !captureBusy) { fps = it }
                         }
@@ -774,6 +788,8 @@ class MainActivity : ComponentActivity() {
                             }, modifier = Modifier.widthIn(max = 280.dp))
                         }
                         Text("Diagnóstico de mídia", color = cyan)
+                        Text(status, style = MaterialTheme.typography.bodySmall)
+                        if (transmission.isNotBlank()) Text(transmission, color = crystal)
                         androidx.compose.foundation.text.selection.SelectionContainer {
                             Text(Rtc.diagnostics.collectAsState().value, color = crystal,
                                 style = MaterialTheme.typography.bodySmall)
@@ -789,12 +805,13 @@ class MainActivity : ComponentActivity() {
 
                 Text(
                     msg,
-                    color = if (msg == "Sessão encerrada") crystal else Color(0xFFFF9999),
+                    color = Color(0xFFFF9999),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
         }
 
+        SnackbarHost(notices, Modifier.align(Alignment.BottomCenter).padding(bottom = if (joined) 64.dp else 0.dp))
         if (joined) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
             .background(dark).padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
                     Row(Modifier.widthIn(max = 440.dp).fillMaxWidth(),

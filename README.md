@@ -2,7 +2,7 @@
 
 Sala privada para até oito jogadores com voz, compartilhamento simultâneo de telas, seleção individual, gravação local e controle de acesso por Google e PIN.
 
-[Abrir LineVoz](https://oanalistapro.github.io/MEU-PDF/) · [Versões estáveis](https://github.com/oanalistapro/MEU-PDF/releases) · [Baixar APK de teste nos artefatos do Actions](https://github.com/oanalistapro/MEU-PDF/actions/workflows/linevoz-apk.yml)
+[Abrir LineVoz](https://oanalistapro.github.io/MEU-PDF/) · [Versões e pré-lançamentos](https://github.com/oanalistapro/MEU-PDF/releases) · [Compilações e testes no Actions](https://github.com/oanalistapro/MEU-PDF/actions/workflows/linevoz-apk.yml)
 
 Web em HTML, CSS e JavaScript. Android em Kotlin e Jetpack Compose. A mídia usa WebRTC P2P. A autenticação usa Firebase e a API usa Cloudflare Workers.
 
@@ -19,3 +19,23 @@ APK=linevoz-android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 O sufixo da versão deve coincidir com os 12 primeiros caracteres do commit. A assinatura de depuração de outra máquina pode ser diferente. Não apague dados nem desinstale uma versão existente para contornar conflito de assinatura. O certificado precisa ser aceito pelo OAuth para validar o login.
+
+## Atualização no Android
+
+Em versões com o atualizador integrado, use **Ajustes → Atualizações** para consultar versões estáveis. O aplicativo verifica o pacote, a versão, a compatibilidade, o SHA-256 e o certificado antes de abrir a confirmação do Android. Pré-lançamentos ficam fora desse canal. Versões sem esse recurso precisam receber a primeira atualização compatível pelo instalador do Android.
+
+## Assinatura e distribuição
+
+Antes de habilitar a distribuição, restrinja os ambientes `linevoz-signing` e `linevoz-stable` à branch `main` e configure revisores obrigatórios no GitHub. Em `linevoz-signing`, guarde a chave original e os parâmetros como secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`. Mantenha uma cópia privada cifrada da chave. O certificado público não permite recuperar a chave privada.
+
+Se a chave original estiver indisponível, suspenda a distribuição. Antes de autorizar uma migração, valide a recuperação da conta e dos dados em aparelho separado, defina a identidade permanente com o proprietário e revise o OAuth e os certificados aceitos pelo verificador e pelo aplicativo. Uma chave independente não garante atualização sobre uma instalação anterior.
+
+| Canal do Actions | Uso |
+| --- | --- |
+| `development` | Valida o código e compila Release sem assinar ou publicar. |
+| `testing` | Disparo manual do proprietário em `main`. Assina e confere o APK. O artefato `LineVoz-testing-<SHA>` fica disponível por sete dias. |
+| `stable` | Disparo manual do proprietário no mesmo commit de `main`. Promove o APK exato testado após validação e aprovação. |
+
+Siga o [guia de testes](tests/README.md). Execute também `python3 tests/check_updates.py` com JDK 17. Para conferir o artefato extraído na raiz, use `sha256sum -c LineVoz.apk.sha256` e `python3 tests/check_android_oauth.py LineVoz.apk`. Valide em aparelhos o login, o PIN, o acesso administrativo, a mídia nos dois sentidos, a gravação e a atualização com preservação de dados. Com testes críticos pendentes ou falhas, suspenda a promoção.
+
+Para uma promoção autorizada, informe o ID da execução de teste em `testing_run`, o SHA-256 do APK aprovado em `approved_sha256` (64 dígitos hexadecimais minúsculos) e confirme `devices_passed`. A Release inclui `LineVoz.apk`, `LineVoz.apk.sha256` e `update.json`. Confira o download público e o hash antes de divulgar o endereço.
