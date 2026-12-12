@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "403729690672",
+    "project_id": "itzin-dc8f1",
+    "storage_bucket": "itzin-dc8f1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:403729690672:android:28a039d588ba0510c5bdf5",
+        "android_client_info": {
+          "package_name": "com.linevoz.com"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "403729690672-s01h9b0i2maveblinmpo7jg929gfcajn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.linevoz.com",
+            "certificate_hash": "bf55875d2f57cf336fa39702ca7d94ee3f17760e"
+          }
+        },
+        {
+          "client_id": "403729690672-b538dqsbvflt6fsgo7lvk0ki8nnovvrd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCV3olhXaX7PwxIBcsQ0uEZ-6QlNb1oF4A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "403729690672-b538dqsbvflt6fsgo7lvk0ki8nnovvrd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
