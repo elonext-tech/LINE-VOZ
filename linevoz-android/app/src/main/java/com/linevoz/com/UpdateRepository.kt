@@ -45,7 +45,7 @@ class UpdateRepository(context: Context) {
         val lock = Mutex()
         const val API = "https://api.github.com/repos/oanalistapro/MEU-PDF/releases/latest"
         const val ASSETS = "https://github.com/oanalistapro/MEU-PDF/releases/download"
-        const val CERT = "211167b8695fa858fe0d9090272e2465e5b9f98f15318f3eb638b9e7d73255cf"
+        const val CERT = "b6c49a2850650b5e810b27f8e0e1d1fdecf78684f25aaae3a819b1674598c40f"
         val VERSION = Regex("""[0-9]+\.[0-9]+\.[0-9]+""")
     }
 

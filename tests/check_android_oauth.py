@@ -10,11 +10,12 @@ import sys
 
 
 # The SHA-1 OAuth list may contain other applications' development keys.
-# Only the certificate on v1.2.1-teste can update its installed packages.
-SIGNER = '211167b8695fa858fe0d9090272e2465e5b9f98f15318f3eb638b9e7d73255cf'
+# Historical builds may be inspected but never promoted.
+LEGACY_SIGNER = '211167b8695fa858fe0d9090272e2465e5b9f98f15318f3eb638b9e7d73255cf'
 
+SIGNER = 'b6c49a2850650b5e810b27f8e0e1d1fdecf78684f25aaae3a819b1674598c40f'
 
-def check(apk, config, tools):
+def check(apk, config, tools, *, historical=False):
     def run(program, *args):
         return subprocess.check_output([tools / program, *args, apk], text=True)
 
@@ -47,8 +48,8 @@ def check(apk, config, tools):
                for c in oauth if c['client_type'] == 1 and c['android_info']['package_name'] == package]
     if sha.lower() not in allowed:
         raise ValueError('Assinatura ausente do OAuth Android no google-services.json. Distribuição bloqueada.')
-    if signer.lower() != SIGNER:
-        raise ValueError('Certificado diferente da instalação pública. Distribuição bloqueada.')
+    if signer.lower() != (LEGACY_SIGNER if historical else SIGNER):
+        raise ValueError('Certificado diferente da identidade esperada. Distribuição bloqueada.')
     print('OAuth e assinatura compatíveis no arquivo. Valide o login em aparelho.')
     return badging
 
@@ -75,11 +76,13 @@ def prepare(apk, badging, revision):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('apk', type=Path)
-    parser.add_argument('--prepare', metavar='COMMIT', help='Preparar distribuição somente para o commit validado')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--historical', action='store_true', help='Verificar somente a assinatura antiga de teste')
+    mode.add_argument('--prepare', metavar='COMMIT', help='Preparar distribuição somente para o commit validado')
     args = parser.parse_args()
     try:
         info = check(args.apk, json.loads(Path('linevoz-android/app/google-services.json').read_text()),
-                     Path(os.environ['ANDROID_HOME']) / 'build-tools/34.0.0')
+                     Path(os.environ['ANDROID_HOME']) / 'build-tools/34.0.0', historical=args.historical)
         if args.prepare:
             prepare(args.apk, info, args.prepare)
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:

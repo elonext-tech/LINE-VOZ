@@ -26,9 +26,9 @@ Em versões com o atualizador integrado, use **Ajustes → Atualizações** para
 
 ## Assinatura e distribuição
 
-Antes de habilitar a distribuição, restrinja os ambientes `linevoz-signing` e `linevoz-stable` à branch `main` e configure revisores obrigatórios no GitHub. Em `linevoz-signing`, guarde a chave original e os parâmetros como secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`. Mantenha uma cópia privada cifrada da chave. O certificado público não permite recuperar a chave privada.
+Antes de habilitar a distribuição, restrinja os ambientes `linevoz-signing` e `linevoz-stable` à branch `main` e configure revisores obrigatórios no GitHub. Em `linevoz-signing`, guarde a chave de distribuição do LineVoz 1.3 e os parâmetros como secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`. Mantenha uma cópia privada cifrada da chave. O certificado público não permite recuperar a chave privada.
 
-Se a chave original estiver indisponível, suspenda a distribuição. Antes de autorizar uma migração, valide a recuperação da conta e dos dados em aparelho separado, defina a identidade permanente com o proprietário e revise o OAuth e os certificados aceitos pelo verificador e pelo aplicativo. Uma chave independente não garante atualização sobre uma instalação anterior.
+A identidade de distribuição 1.3 é diferente da assinatura de teste 1.2.1. Não ofereça atualização direta entre essas identidades. Valide a recuperação da conta e dos dados em aparelho separado antes de qualquer migração autorizada. Não force desinstalação. Preserve o cadastro OAuth anterior e adicione o novo certificado ao mesmo pacote. A opção `--historical` do verificador serve apenas para conferir um APK antigo e é incompatível com `--prepare`.
 
 | Canal do Actions | Uso |
 | --- | --- |
