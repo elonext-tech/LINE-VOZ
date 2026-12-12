@@ -1,6 +1,10 @@
 # LineVoz 1.1.0
 
-Sala privada para até oito jogadores. A voz e o vídeo trafegam entre os participantes via WebRTC. O login usa Google e Firebase. Os clientes chamam uma API externa no Cloudflare Workers. Veja a [auditoria, testes e custos](AUDITORIA.md).
+Sala privada para até oito jogadores. A voz e o vídeo trafegam entre os participantes via WebRTC. O login usa Google e Firebase. Os clientes chamam uma API externa no Cloudflare Workers.
+
+[Auditoria](docs/AUDITORIA.md) · [Comparação](docs/BENCHMARK.md) · [Testes](docs/TESTES.md) · [Consumo](docs/CONSUMO_FIREBASE.md)
+
+Consulte as [instruções de contribuição](AGENTS.md) para escolher os procedimentos de revisão.
 
 ## Uso
 

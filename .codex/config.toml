@@ -1,0 +1,2 @@
+# Identifica a raiz Git para descoberta das instruções do projeto.
+project_root_markers = [".git"]
