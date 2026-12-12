@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "403729690672-s01h9b0i2maveblinmpo7jg929gfcajn.apps.googleusercontent.com",
+          "client_id": "403729690672-igsqn00n6eep02qah4aicmb02gd28h26.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.linevoz.com",
-            "certificate_hash": "bf55875d2f57cf336fa39702ca7d94ee3f17760e"
+            "certificate_hash": "6eb4cd4f76e315ddb464a2533bb1704caebcce17"
           }
         },
         {
