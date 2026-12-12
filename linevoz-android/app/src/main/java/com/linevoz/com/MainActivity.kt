@@ -476,7 +476,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-            if (!joined && !entry) Text(version, color = crystal, style = MaterialTheme.typography.labelSmall)
             if (entry) {
 
                 TacticalEntry()
@@ -790,7 +789,7 @@ class MainActivity : ComponentActivity() {
 
                 Text(
                     msg,
-                    color = Color(0xFFFF9999),
+                    color = if (msg == "Sessão encerrada") crystal else Color(0xFFFF9999),
                     style = MaterialTheme.typography.bodySmall
                 )
             }

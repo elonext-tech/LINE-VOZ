@@ -1,5 +1,7 @@
 package com.linevoz.com
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -27,9 +29,35 @@ import kotlinx.coroutines.delay
  val shake=remember{Animatable(0f)}
  LaunchedEffect(failed,busy){if(!busy && failed>handled){handled=failed;reveal=false;for(x in listOf(-5f,5f,-3f,3f,0f))shake.animateTo(x,tween(45));focus.requestFocus();keyboard?.show()}}
  Column(Modifier.widthIn(max=320.dp).fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)){
- Text("Acesso privado",style=MaterialTheme.typography.headlineSmall)
- OutlinedTextField(value=value,onValueChange={onChange(it.filter{c->c in '0'..'9'}.take(4))},modifier=Modifier.fillMaxWidth().offset(x=shake.value.dp).focusRequester(focus),enabled=!busy,singleLine=true,label={Text("PIN da sala")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.NumberPassword),visualTransformation=if(reveal)VisualTransformation.None else PasswordVisualTransformation(),shape=RoundedCornerShape(12.dp))
- Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({onChange("");focus.requestFocus();keyboard?.show()},Modifier.weight(1f),enabled=!busy){Text("Limpar")};OutlinedButton({reveal=!reveal},Modifier.weight(1f),enabled=!busy){Text(if(reveal)"Ocultar" else "Mostrar")}}
+ OutlinedTextField(
+     value = value,
+     onValueChange = { onChange(it.filter { c -> c in '0'..'9' }.take(4)) },
+     modifier = Modifier.fillMaxWidth().offset(x=shake.value.dp).focusRequester(focus),
+     enabled = !busy,
+     singleLine = true,
+     label = { Text("PIN da sala") },
+     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+     visualTransformation = if (reveal && value.isNotEmpty()) VisualTransformation.None else PasswordVisualTransformation(),
+     shape = RoundedCornerShape(12.dp),
+     trailingIcon = {
+         if (value.isNotEmpty()) {
+             Row {
+                 IconButton(enabled = !busy, onClick = {
+                     reveal = false
+                     onChange("")
+                     focus.requestFocus()
+                     keyboard?.show()
+                 }) {
+                     Icon(Icons.Default.Clear, contentDescription = "Limpar PIN")
+                 }
+                 TextButton(enabled = !busy, onClick = { reveal = !reveal }) {
+                     Text(if (reveal) "Ocultar" else "Mostrar")
+                 }
+             }
+         }
+     }
+ )
+ LaunchedEffect(value.isEmpty()) { if (value.isEmpty()) reveal = false }
  if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
  }
 }
