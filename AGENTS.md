@@ -26,6 +26,8 @@ Preserve o custo de infraestrutura de R$ 0 e a autorização pelo servidor. Não
 
 ## Manutenção do repositório público
 
+- Mantenha regras do Firebase e exportações de dados fora do Git e dos arquivos públicos. Forneça as regras ao proprietário separadamente. Para uso local do CLI, restaure a cópia privada no caminho indicado em firebase/firebase.json. Nunca publique regras de exemplo no banco ativo.
+
 - Antes de cada commit, confira os arquivos rastreados e o diff preparado. Não publique credenciais, dados pessoais, logs, temporários, relatórios internos ou cópias de versões antigas.
 - Mantenha OWNER_EMAIL no ambiente privado das Functions. Sem esse valor a ativação inicial fica bloqueada. Preserve a autorização do servidor, a assinatura e os dados existentes.
 - Justifique novas dependências. Remova experimentos abandonados após verificar referências e regressões. Preserve testes e workflows.
