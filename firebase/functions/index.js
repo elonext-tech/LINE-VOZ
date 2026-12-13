@@ -1,12 +1,10 @@
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
-const admin = require('firebase-admin');
+const { initializeApp } = require('firebase-admin/app');
+const { getFirestore, Timestamp: TS, FieldValue: FV } = require('firebase-admin/firestore');
 const crypto = require('crypto');
 
-admin.initializeApp();
-
-const db = admin.firestore();
-const TS = admin.firestore.Timestamp;
-const FV = admin.firestore.FieldValue;
+initializeApp();
+const db = getFirestore();
 
 const OWNER_EMAIL = (
   process.env.OWNER_EMAIL || ''

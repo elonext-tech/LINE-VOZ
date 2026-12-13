@@ -39,9 +39,11 @@ jobs:
           node-version: '22'
       - name: Regressões Web, Firebase e WebRTC
         run: |
-          npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund \
-            firebase-admin@13.10.0 firebase-functions@6.6.0 @firebase/database-types@1.0.22 @roamhq/wrtc@0.10.0
-          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          npm ci --prefix firebase/functions --ignore-scripts --no-audit --no-fund
+          npm audit --prefix firebase/functions --omit=dev --audit-level=high
+          npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund @roamhq/wrtc@0.10.0
+          export NODE_PATH="$GITHUB_WORKSPACE/firebase/functions/node_modules:$RUNNER_TEMP/qa/node_modules"
+          node -e 'require("node:assert/strict").equal(Object.keys(require("./firebase/functions")).length, 11)'
           node --test tests/web.test.mjs tests/firebase.test.cjs
           node tests/rtc.cjs
           python3 tests/capacity.py

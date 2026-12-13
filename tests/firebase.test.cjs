@@ -24,7 +24,11 @@ const admin={initializeApp(){},firestore:Object.assign(()=>db,{FieldValue:{
 }})}
 const f={}
 vm.runInNewContext(fs.readFileSync('firebase/functions/index.js','utf8'),{
- require:name=>name==='firebase-admin'?admin:require(name),exports:f,process:{env:{}},Buffer
+ require:name=>{
+  if(name==='firebase-admin/app')return {initializeApp:admin.initializeApp}
+  if(name==='firebase-admin/firestore')return {getFirestore:admin.firestore,FieldValue:admin.firestore.FieldValue}
+  return require(name)
+ },exports:f,process:{env:{}},Buffer
 })
 const auth=uid=>({auth:{uid,token:{email:uid+'@example.org',email_verified:true,firebase:{sign_in_provider:'google.com'}}},data:{}})
 const future={toMillis:()=>Date.now()+60000}
