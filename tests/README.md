@@ -4,8 +4,9 @@ Com Node 22, instale as dependências de teste em uma pasta externa. Os testes d
 
 ```sh
 QA=$(mktemp -d)
-npm install --prefix "$QA" --no-audit --no-fund firebase-admin@13.10.0 firebase-functions@6.6.0 @firebase/database-types@1.0.22 @roamhq/wrtc@0.10.0
-export NODE_PATH="$QA/node_modules"
+npm ci --prefix firebase/functions --ignore-scripts --no-audit --no-fund
+npm install --prefix "$QA" --no-audit --no-fund @roamhq/wrtc@0.10.0
+export NODE_PATH="$PWD/firebase/functions/node_modules:$QA/node_modules"
 node --test tests/web.test.mjs tests/firebase.test.cjs
 node tests/rtc.cjs
 python3 tests/capacity.py

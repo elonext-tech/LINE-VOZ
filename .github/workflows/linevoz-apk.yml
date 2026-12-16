@@ -33,14 +33,17 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - run: python3 .github/verify.py
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
       - name: Regressões Web, Firebase e WebRTC
         run: |
-          npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund \
-            firebase-admin@13.10.0 firebase-functions@6.6.0 @firebase/database-types@1.0.22 @roamhq/wrtc@0.10.0
-          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          npm ci --prefix firebase/functions --ignore-scripts --no-audit --no-fund
+          npm audit --prefix firebase/functions --omit=dev --audit-level=high
+          npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund @roamhq/wrtc@0.10.0
+          export NODE_PATH="$GITHUB_WORKSPACE/firebase/functions/node_modules:$RUNNER_TEMP/qa/node_modules"
+          node -e 'require("node:assert/strict").equal(Object.keys(require("./firebase/functions")).length, 11)'
           node --test tests/web.test.mjs tests/firebase.test.cjs
           node tests/rtc.cjs
           python3 tests/capacity.py
@@ -89,6 +92,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - run: python3 .github/verify.py
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: unsigned-internal-${{ github.run_id }}
@@ -135,6 +139,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - run: python3 .github/verify.py
       - name: Confirmar procedência, commit e aprovação
         env:
           GH_TOKEN: ${{ github.token }}

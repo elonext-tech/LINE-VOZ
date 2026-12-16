@@ -79,3 +79,19 @@ application_default_credentials.json
 
 # Ferramentas locais de desenvolvimento
 .agents/skills/
+
+# Local state and signing material
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pem
+*.sqlite*
+*.apk
+*.aab
+*firebase-adminsdk*.json
+service-account*.json
+security/reports/
+__pycache__/
