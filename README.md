@@ -1,3 +1,9 @@
+<!-- elonext-design:start -->
+<p align="center">
+<img src="icon-192.png" alt="LineVoz" width="88">
+</p>
+<!-- elonext-design:end -->
+
 # LineVoz
 
 <!-- elonext-badges:start -->
@@ -7,6 +13,10 @@
 [![Tamanho](https://img.shields.io/github/repo-size/elonext-tech/LINE-VOZ?style=for-the-badge&color=111827&label=Tamanho)](https://github.com/elonext-tech/LINE-VOZ)
 [![Actions](https://img.shields.io/badge/GITHUB-ACTIONS-2563EB?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/elonext-tech/LINE-VOZ/actions/workflows/verify.yml)
 <!-- elonext-badges:end -->
+
+<!-- elonext-navigation:start -->
+[Desenvolvimento](#desenvolvimento) · [Atualização no Android](#atualização-no-android) · [Distribuição](#assinatura-e-distribuição)
+<!-- elonext-navigation:end -->
 
 
 Sala privada para até oito jogadores com voz, compartilhamento simultâneo de telas, seleção individual, gravação local e controle de acesso por Google e PIN.
