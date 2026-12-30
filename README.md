@@ -1,4 +1,23 @@
+<!-- elonext-design:start -->
+<p align="center">
+<img src="icon-192.png" alt="LineVoz" width="88">
+</p>
+<!-- elonext-design:end -->
+
 # LineVoz
+
+<!-- elonext-badges:start -->
+[![EloNext Tech](https://img.shields.io/badge/ELONEXT-TECH-111827?style=for-the-badge&logo=github&logoColor=white)](https://github.com/elonext-tech)
+[![Linguagem](https://img.shields.io/github/languages/top/elonext-tech/LINE-VOZ?style=for-the-badge&color=2563EB&label=Linguagem)](https://github.com/elonext-tech/LINE-VOZ/search?type=code)
+[![Último commit](https://img.shields.io/github/last-commit/elonext-tech/LINE-VOZ/main?style=for-the-badge&color=EA580C&label=%C3%9Altimo%20commit)](https://github.com/elonext-tech/LINE-VOZ/commits/main/)
+[![Tamanho](https://img.shields.io/github/repo-size/elonext-tech/LINE-VOZ?style=for-the-badge&color=111827&label=Tamanho)](https://github.com/elonext-tech/LINE-VOZ)
+[![Actions](https://img.shields.io/badge/GITHUB-ACTIONS-2563EB?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/elonext-tech/LINE-VOZ/actions/workflows/verify.yml)
+<!-- elonext-badges:end -->
+
+<!-- elonext-navigation:start -->
+[Desenvolvimento](#desenvolvimento) · [Atualização no Android](#atualização-no-android) · [Distribuição](#assinatura-e-distribuição)
+<!-- elonext-navigation:end -->
+
 
 Sala privada para até oito jogadores com voz, compartilhamento simultâneo de telas, seleção individual, gravação local e controle de acesso por Google e PIN.
 
