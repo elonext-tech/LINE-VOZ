@@ -1,5 +1,14 @@
 # LineVoz
 
+<!-- elonext-badges:start -->
+[![EloNext Tech](https://img.shields.io/badge/ELONEXT-TECH-111827?style=for-the-badge&logo=github&logoColor=white)](https://github.com/elonext-tech)
+[![Linguagem](https://img.shields.io/github/languages/top/elonext-tech/LINE-VOZ?style=for-the-badge&color=2563EB&label=Linguagem)](https://github.com/elonext-tech/LINE-VOZ/search?type=code)
+[![Último commit](https://img.shields.io/github/last-commit/elonext-tech/LINE-VOZ/main?style=for-the-badge&color=EA580C&label=%C3%9Altimo%20commit)](https://github.com/elonext-tech/LINE-VOZ/commits/main/)
+[![Tamanho](https://img.shields.io/github/repo-size/elonext-tech/LINE-VOZ?style=for-the-badge&color=111827&label=Tamanho)](https://github.com/elonext-tech/LINE-VOZ)
+[![Actions](https://img.shields.io/badge/GITHUB-ACTIONS-2563EB?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/elonext-tech/LINE-VOZ/actions/workflows/verify.yml)
+<!-- elonext-badges:end -->
+
+
 Sala privada para até oito jogadores com voz, compartilhamento simultâneo de telas, seleção individual, gravação local e controle de acesso por Google e PIN.
 
 [Abrir LineVoz](https://oanalistapro.github.io/MEU-PDF/) · [Versões e pré-lançamentos](https://github.com/oanalistapro/MEU-PDF/releases) · [Compilações e testes no Actions](https://github.com/oanalistapro/MEU-PDF/actions/workflows/linevoz-apk.yml)
